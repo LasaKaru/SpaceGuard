@@ -35,6 +35,10 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,28,0">
                     <StackPanel Orientation="Horizontal">
                         <c:AnimatedNumberText Value="{Binding TotalBytes}" Display="Bytes" FontSize="22" FontWeight="SemiBold" DurationMs="350" />
@@ -45,14 +49,15 @@
                         <Run Text="{Binding TotalCount, Mode=OneWay, StringFormat={}{0:N0} apps}" />
                     </TextBlock>
                 </StackPanel>
-                <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                <!-- Search gets its own row so it stays usable in a narrow window. -->
+                <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MaxWidth="340" />
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBox MinWidth="150" Margin="0,0,10,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" c:Ui.Icon="Search" c:Ui.IsSearchBox="True"
+                    <TextBox Margin="0,0,10,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" c:Ui.Icon="Search" c:Ui.IsSearchBox="True"
                              c:Ui.Placeholder="Search apps or publishers (Ctrl+F)" AutomationProperties.Name="Search apps" />
-                    <ComboBox Grid.Column="1" Width="160" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                    <ComboBox Grid.Column="1" Width="180" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
                               SelectedValue="{Binding Sort}" AutomationProperties.Name="Sort apps" />
                 </Grid>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
@@ -65,7 +70,7 @@
                     <Button c:Ui.Icon="Close" Content="Stop measuring" Command="{Binding StopMeasuringCommand}"
                             Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
-                <ProgressBar Grid.Row="0" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Margin="0,0,0,-10" Height="3" IsIndeterminate="True"
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" VerticalAlignment="Bottom" Margin="0,0,0,-10" Height="3" IsIndeterminate="True"
                              Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVis}}" />
             </Grid>
         </Border>

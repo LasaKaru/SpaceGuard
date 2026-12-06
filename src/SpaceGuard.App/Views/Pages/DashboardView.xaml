@@ -92,7 +92,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource IconTile}">
-                                <TextBlock Text="&#x2726;" Style="{StaticResource Text.Icon}" />
+                                <TextBlock Text="&#xE735;" Style="{StaticResource Text.Icon}" />
                             </Border>
                             <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Reclaimable (last scan)" Style="{StaticResource Text.Caption}" />
