@@ -48,6 +48,18 @@ jobs:
           dotnet publish src/SpaceGuard.Cli -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -o publish/cli
 
+      - name: Smoke test (launch the app, visit every page)
+        shell: pwsh
+        run: ./.github/scripts/smoke-test.ps1 -Exe publish/SpaceGuard/SpaceGuard.exe -Out screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
       - uses: actions/upload-artifact@v4
         with:
           name: SpaceGuard-win-x64
