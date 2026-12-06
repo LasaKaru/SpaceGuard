@@ -79,3 +79,13 @@ $fatal = @(Show-Log | Select-String -Pattern "Unhandled")
 Stop-Process -Id $proc.Id -Force
 if ($fatal.Count -gt 0) { Show-Log; throw "Unhandled exception(s) logged during the smoke test." }
 Write-Host "Smoke test passed: $($pages.Count) pages visited, $($errors.Count) logged error(s)."
+
+# Also put the screenshots in the log (collapsed), for tools that can read logs but not artifact storage.
+Write-Host "::group::Screenshots (base64)"
+foreach ($f in Get-ChildItem $Out -Filter *.png | Sort-Object Name) {
+    $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
+    for ($i = 0; $i -lt $b64.Length; $i += 8000) {
+        Write-Host ("SGSHOT {0} {1}" -f $f.Name, $b64.Substring($i, [Math]::Min(8000, $b64.Length - $i)))
+    }
+}
+Write-Host "::endgroup::"
