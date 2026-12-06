@@ -15,7 +15,7 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Greeting}" Style="{StaticResource Text.Title}" />
                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Margin="0,0,8,0">
+                        <TextBlock FontSize="13" Margin="0,0,8,0">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
                                     <Setter Property="Text" Value="&#xE73E;" />
@@ -165,7 +165,7 @@
                                     Visibility="{Binding TrendValues.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
                         </Grid>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Margin="0,0,8,0">
+                            <TextBlock FontSize="13" Margin="0,0,8,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
                                         <Setter Property="Text" Value="&#xE9D9;" />

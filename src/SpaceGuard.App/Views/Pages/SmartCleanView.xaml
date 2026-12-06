@@ -267,7 +267,7 @@
                                         </StackPanel>
                                         <Button Grid.Column="4" Style="{StaticResource Button.Icon}" Command="{Binding ToggleExpandedCommand}"
                                                 AutomationProperties.Name="Show items" ToolTip="Show items" RenderTransformOrigin="0.5,0.5">
-                                            <TextBlock Text="&#xE70D;" Style="{StaticResource Text.Icon}" FontSize="12" RenderTransformOrigin="0.5,0.5">
+                                            <TextBlock Text="&#xE70D;" FontSize="12" RenderTransformOrigin="0.5,0.5">
                                                 <TextBlock.RenderTransform>
                                                     <RotateTransform />
                                                 </TextBlock.RenderTransform>

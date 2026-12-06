@@ -175,7 +175,7 @@
                                             <ColumnDefinition Width="64" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="18" Width="24">
+                                        <TextBlock FontSize="18" Width="24">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
                                                     <Setter Property="Text" Value="{Binding Kind, Converter={StaticResource IconConverter}}" />
