@@ -2,6 +2,8 @@
 
 **Safe. Smart. Beautiful disk cleaning for Windows.**
 
+<sub>A product by **[HelaO2](https://helao2.com/)** · support: [support@helao2.com](mailto:support@helao2.com)</sub>
+
 SpaceGuard is a disk cleaning and optimization app for Windows 10 and 11, built with .NET 8 and WPF.
 It is designed around one rule: **nothing is ever removed without a preview and your confirmation**,
 and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches…) are protected by default.
@@ -170,7 +172,7 @@ Every command accepts `--json`. Exit codes: 0 success, 1 failure, 2 usage error,
 
 Some categories (Windows Update, system logs, driver store, hibernation, restore points, services) need administrator rights. SpaceGuard runs as a standard user and offers **Run as administrator** when needed.
 
-> **Note on this version:** `SpaceGuard.Core`, `SpaceGuard.ViewModels`, `SpaceGuard.Cli` and the test project were built and tested (151 passing tests) on Linux with `EnableWindowsTargeting`. The WPF project (`SpaceGuard.App`) could not be compiled in that environment because it lacks the Windows Desktop SDK. Build it on Windows with the command above. Please report any XAML build errors.
+> **Note on this version:** `SpaceGuard.Core`, `SpaceGuard.ViewModels`, `SpaceGuard.Cli` and the test project were built and tested (157 passing tests) on Linux with `EnableWindowsTargeting`. The WPF project (`SpaceGuard.App`) could not be compiled in that environment because it lacks the Windows Desktop SDK. Build it on Windows with the command above. Please report any XAML build errors.
 
 ---
 
@@ -178,6 +180,19 @@ Some categories (Windows Update, system logs, driver store, hibernation, restore
 
 - **Next:** Sinhala localization, toast notifications via the Windows App SDK, per-app leftover cleanup after uninstall.
 - **Later:** plugin API for community scan providers, MSIX packaging and winget, signed releases with auto-update.
+
+## Support, development & credits
+
+<a href="https://helao2.com/"><img src="docs/images/helao2-logo.png" alt="HelaO2" height="56"></a>
+
+SpaceGuard is designed and developed by **[HelaO2](https://helao2.com/)**.
+
+- **Support:** questions, bug reports and ideas go to [support@helao2.com](mailto:support@helao2.com). In the app, *Settings → About & support → Email support* fills in your SpaceGuard and Windows versions for you.
+- **Development & freelancing:** need a custom app, a tool like this one, or help on a project? Write to [support@helao2.com](mailto:support@helao2.com) or visit [helao2.com](https://helao2.com/).
+
+You can reach HelaO2 from the app's sidebar footer (*Product by HelaO2*), *Settings → About & support*, the tray menu, the footer of HTML reports, and `spaceguard --version`.
+
+Open-source components (all MIT): CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection, System.IO.Hashing, System.Management, .NET 8 and WPF.
 
 ## Free vs Pro (planned)
 

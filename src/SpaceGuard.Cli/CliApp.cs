@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
+using SpaceGuard.Core;
 using SpaceGuard.Core.Models;
 using SpaceGuard.Core.Services.Apps;
 using SpaceGuard.Core.Services.Cleaning;
@@ -62,7 +63,8 @@ public sealed class CliApp
 
             if (args.Flag("version") || args.Command == "version")
             {
-                Out.WriteLine($"SpaceGuard CLI {Version}");
+                Out.WriteLine($"SpaceGuard CLI {Version}, a product by {Brand.Company}");
+                Out.WriteLine($"{Brand.Website}  ·  {Brand.SupportEmail}");
                 return Ok;
             }
             if (args.Command is null || args.Command == "help" || args.Flag("help"))
@@ -191,6 +193,9 @@ public sealed class CliApp
               --help, -h    Help for a command, e.g. spaceguard scan --help
 
             Sizes accept units: 750KB, 500MB, 2GB.
+
+            A product by HelaO2 · https://helao2.com/
+            Support, development & freelancing: support@helao2.com
 
             """,
     };

@@ -143,7 +143,7 @@
         <!-- Empty -->
         <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,60"
                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="&#xE71D;" Style="{StaticResource Text.Icon}" FontSize="40" Foreground="{DynamicResource Brush.TextSecondary}" />
+            <TextBlock Text="&#xE71D;" c:Animations.Float="True" Style="{StaticResource Text.Icon}" FontSize="40" Foreground="{DynamicResource Brush.TextSecondary}" />
             <TextBlock Text="No installed apps found" Style="{StaticResource Text.Subtitle}" HorizontalAlignment="Center" Margin="0,14,0,0" />
             <TextBlock Text="SpaceGuard couldn't read the Windows list of installed programs." Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,4,0,0" />
         </StackPanel>

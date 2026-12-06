@@ -271,7 +271,7 @@
             <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,60"
                         Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVis}}">
                 <Border Width="88" Height="88" CornerRadius="44" Background="{DynamicResource Brush.SuccessSubtle}">
-                    <TextBlock Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="36" Foreground="{DynamicResource Brush.Success}" />
+                    <TextBlock c:Animations.Float="True" Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="36" Foreground="{DynamicResource Brush.Success}" />
                 </Border>
                 <TextBlock Text="No duplicates found" Style="{StaticResource Text.Title}" HorizontalAlignment="Center" Margin="0,18,0,0" />
                 <TextBlock Text="Try a lower minimum size, more file types or other folders." Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,6,0,18" />

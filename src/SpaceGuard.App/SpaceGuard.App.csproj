@@ -26,5 +26,7 @@
   <ItemGroup>
     <Resource Include="Assets\SpaceGuard.ico" />
     <Resource Include="Assets\SpaceGuard.png" />
+    <Resource Include="Assets\HelaO2-logo.png" />
+    <Resource Include="Assets\HelaO2-logo-light.png" />
   </ItemGroup>
 </Project>

@@ -197,7 +197,7 @@
                 </Style>
             </StackPanel.Style>
             <Border Width="88" Height="88" CornerRadius="44" Background="{DynamicResource Brush.AccentSubtle}">
-                <TextBlock Text="&#xE7C3;" Style="{StaticResource Text.Icon}" FontSize="34" Foreground="{DynamicResource Brush.AccentText}" />
+                <TextBlock c:Animations.Float="True" Text="&#xE7C3;" Style="{StaticResource Text.Icon}" FontSize="34" Foreground="{DynamicResource Brush.AccentText}" />
             </Border>
             <TextBlock Text="Find what's hogging your disk" Style="{StaticResource Text.Title}" HorizontalAlignment="Center" Margin="0,18,0,0" />
             <TextBlock Text="Pick drives or a folder, set a size, and SpaceGuard lists the largest files." Style="{StaticResource Text.Secondary}" HorizontalAlignment="Center" Margin="0,6,0,0" />

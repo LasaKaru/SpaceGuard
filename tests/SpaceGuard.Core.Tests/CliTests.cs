@@ -145,6 +145,8 @@ public class CliAppTests
         Assert.Equal(CliApp.Ok, await h.App.RunAsync(new[] { "scan", "--help" }));
         Assert.Contains("spaceguard scan", h.Out.ToString());
         Assert.Equal(CliApp.Ok, await h.App.RunAsync(new[] { "--version" }));
+        Assert.Contains("a product by HelaO2", h.Out.ToString());
+        Assert.Contains("support@helao2.com", h.Out.ToString());
     }
 
     [Theory]

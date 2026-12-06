@@ -1,3 +1,5 @@
+using SpaceGuard.Core;
+using SpaceGuard.Core.Services.Cleaning;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -16,12 +18,14 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     private readonly IReadOnlyDictionary<PageKey, object> _pages;
     private readonly IAppShell _shell;
     private readonly IMessenger _messenger;
+    private readonly ISystemActionService _system;
 
     public MainViewModel(
         DashboardViewModel dashboard, SmartCleanViewModel smartClean, DuplicatesViewModel duplicates, LargeFilesViewModel largeFiles,
         SpaceMapViewModel spaceMap, AppsViewModel apps, OptimizeViewModel optimize, SafetyViewModel safety, SettingsViewModel settings,
-        DialogHostViewModel dialogs, ToastService toasts, IAppShell shell, IMessenger messenger)
+        DialogHostViewModel dialogs, ToastService toasts, IAppShell shell, IMessenger messenger, ISystemActionService system)
     {
+        _system = system;
         Dialogs = dialogs;
         Toasts = toasts;
         _shell = shell;
@@ -68,6 +72,14 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     public ToastService Toasts { get; }
     public SmartCleanViewModel SmartClean { get; }
     public bool IsElevated => _shell.IsElevated;
+    public string ProductBy => Brand.ProductBy;
+
+    [RelayCommand]
+    private void OpenWebsite() => _system.OpenUri(Brand.Website);
+
+    /// <summary>Settings → About &amp; support.</summary>
+    [RelayCommand]
+    private void OpenAbout() => Navigate(PageKey.Settings);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSettingsSelected))]

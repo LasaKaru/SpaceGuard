@@ -302,22 +302,117 @@
                 </StackPanel>
             </Border>
 
-            <!-- ============================================================ About -->
-            <Border Style="{StaticResource Card}" c:Animations.FadeIn="True">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Image Source="/SpaceGuard;component/Assets/SpaceGuard.png" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality" />
-                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                        <TextBlock FontWeight="SemiBold" FontSize="15">
-                            <Run Text="SpaceGuard" /> <Run Text="{Binding Version, Mode=OneWay}" Foreground="{DynamicResource Brush.TextTertiary}" />
-                        </TextBlock>
-                        <TextBlock Text="Safe. Smart. Beautiful disk cleaning for Windows." Style="{StaticResource Text.Secondary}" />
-                        <TextBlock Text="Shortcuts: Ctrl+1–8 pages · F5 refresh · Ctrl+F search · Esc close dialog" Style="{StaticResource Text.Caption}" Margin="0,6,0,0" />
-                    </StackPanel>
-                </Grid>
+            <!-- ============================================================ About & support -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,18" c:Animations.FadeIn="True">
+                <StackPanel>
+                    <TextBlock Text="About &amp; support" Style="{StaticResource SectionTitle}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Image Source="/SpaceGuard;component/Assets/SpaceGuard.png" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock FontWeight="SemiBold" FontSize="16">
+                                <Run Text="SpaceGuard" /> <Run Text="{Binding Version, Mode=OneWay, StringFormat=v{0}}" Foreground="{DynamicResource Brush.TextTertiary}" />
+                            </TextBlock>
+                            <TextBlock Text="Safe. Smart. Beautiful disk cleaning for Windows." Style="{StaticResource Text.Secondary}" />
+                            <TextBlock Text="Shortcuts: Ctrl+1–8 pages · Ctrl+9 settings · F5 refresh · Ctrl+F search · Esc close dialog" Style="{StaticResource Text.Caption}" Margin="0,6,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Style="{StaticResource Divider}" Margin="0,20" />
+
+                    <!-- Publisher -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Style="{StaticResource Button.Ghost}" Padding="6" Command="{Binding OpenWebsiteCommand}" ToolTip="Visit helao2.com"
+                                AutomationProperties.Name="HelaO2 website" Cursor="Hand">
+                            <Image Source="{DynamicResource Image.BrandLogo}" Height="44" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Button>
+                        <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Text.Label}" Text="PRODUCT BY" />
+                            <TextBlock FontSize="15" FontWeight="SemiBold" Margin="0,2,0,0">
+                                <Run Text="{Binding Company, Mode=OneWay}" /><Run Text=" · " Foreground="{DynamicResource Brush.TextTertiary}" /><Hyperlink Command="{Binding OpenWebsiteCommand}" Foreground="{DynamicResource Brush.AccentText}" TextDecorations="{x:Null}"><Run Text="{Binding Website, Mode=OneWay}" /></Hyperlink>
+                            </TextBlock>
+                            <TextBlock Text="{Binding CopyrightText}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Support / hire -->
+                    <Grid Margin="0,20,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource Card.Interactive}" Padding="16" Background="{DynamicResource Brush.ControlFill}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource IconTile}" Width="36" Height="36">
+                                        <c:BrandMark Width="24" Height="24" RingBrush="{DynamicResource Brush.Accent}" />
+                                    </Border>
+                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Need help?" FontWeight="SemiBold" FontSize="14" />
+                                        <TextBlock Text="{Binding SupportEmail}" Style="{StaticResource Text.Caption}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="Questions, bug reports or ideas. Your SpaceGuard and Windows versions are added to the e-mail automatically."
+                                           Style="{StaticResource Text.Secondary}" FontSize="12.5" TextWrapping="Wrap" Margin="0,10,0,12" />
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Button.Primary}" c:Ui.Icon="Info" Content="Email support" Margin="0,0,8,0" Command="{Binding EmailSupportCommand}" />
+                                    <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Copy" Content="Copy address" Command="{Binding CopySupportEmailCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource Card.Interactive}" Padding="16" Background="{DynamicResource Brush.ControlFill}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{StaticResource IconTile}" Width="36" Height="36">
+                                        <TextBlock Text="&#xE943;" Style="{StaticResource Text.Icon}" FontSize="16" Foreground="{DynamicResource Brush.AccentText}" />
+                                    </Border>
+                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="Development &amp; freelancing" FontWeight="SemiBold" FontSize="14" />
+                                        <TextBlock Text="Custom software by HelaO2" Style="{StaticResource Text.Caption}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="Need an app, a tool like this one, or help with a project? The team behind SpaceGuard takes on development and freelance work."
+                                           Style="{StaticResource Text.Secondary}" FontSize="12.5" TextWrapping="Wrap" Margin="0,10,0,12" />
+                                <WrapPanel>
+                                    <Button c:Ui.Icon="Document" Content="Start a project" Margin="0,0,8,0" Command="{Binding EmailDevelopmentCommand}" />
+                                    <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Network" Content="helao2.com" Command="{Binding OpenWebsiteCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Credits -->
+                    <TextBlock Text="CREDITS" Style="{StaticResource Text.Label}" Margin="0,22,0,8" />
+                    <TextBlock Style="{StaticResource Text.Secondary}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,10">
+                        <Run Text="Designed and developed by" /> <Run Text="{Binding Company, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" /><Run Text=". Built with these open-source components, used under their licences:" />
+                    </TextBlock>
+                    <ItemsControl ItemsSource="{Binding Credits}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="300" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="Medium" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Purpose}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="2" Style="{StaticResource Badge}">
+                                        <TextBlock Text="{Binding License}" FontSize="11" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </Border>
         </StackPanel>
     </ScrollViewer>

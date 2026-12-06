@@ -374,7 +374,7 @@
             <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,60"
                         Visibility="{Binding HasNoResults, Converter={StaticResource BoolToVis}}">
                 <Border Width="88" Height="88" CornerRadius="44" Background="{DynamicResource Brush.SuccessSubtle}" c:Animations.FadeIn="True">
-                    <TextBlock Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="36" Foreground="{DynamicResource Brush.Success}" />
+                    <TextBlock c:Animations.Float="True" Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="36" Foreground="{DynamicResource Brush.Success}" />
                 </Border>
                 <TextBlock Text="Nothing to clean" Style="{StaticResource Text.Title}" HorizontalAlignment="Center" Margin="0,18,0,0" />
                 <TextBlock Text="Your drives are already tidy. Try a Deep Scan, or check Large Files and Duplicates."

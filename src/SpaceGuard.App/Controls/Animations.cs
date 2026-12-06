@@ -155,4 +155,47 @@ public static class Animations
             element.Opacity = e.NewValue is true ? 0.6 : 0;
         }
     }
+
+    // ---------------------------------------------------------------- Float (empty-state illustrations)
+
+    public static readonly DependencyProperty FloatProperty = DependencyProperty.RegisterAttached(
+        "Float", typeof(bool), typeof(Animations), new PropertyMetadata(false, OnFloatChanged));
+
+    public static bool GetFloat(DependencyObject d) => (bool)d.GetValue(FloatProperty);
+    public static void SetFloat(DependencyObject d, bool value) => d.SetValue(FloatProperty, value);
+
+    private static void OnFloatChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not FrameworkElement fe) return;
+        fe.Loaded -= OnFloatLoaded;
+        fe.Unloaded -= OnFloatUnloaded;
+        if (e.NewValue is true)
+        {
+            fe.Loaded += OnFloatLoaded;
+            fe.Unloaded += OnFloatUnloaded;
+            if (fe.IsLoaded) OnFloatLoaded(fe, new RoutedEventArgs());
+        }
+    }
+
+    /// <summary>A slow up-and-down bob with a soft breathing scale, only at the Full animation level.</summary>
+    private static void OnFloatLoaded(object sender, RoutedEventArgs e)
+    {
+        var fe = (FrameworkElement)sender;
+        if (!AnimationSettings.IsFull) return;
+        var translate = new TranslateTransform();
+        var scale = new ScaleTransform(1, 1);
+        fe.RenderTransformOrigin = new Point(0.5, 0.5);
+        fe.RenderTransform = new TransformGroup { Children = { scale, translate } };
+        var bob = new DoubleAnimation(-5, 5, TimeSpan.FromSeconds(2.6)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = AnimationSettings.EaseInOut };
+        var breathe = new DoubleAnimation(0.97, 1.03, TimeSpan.FromSeconds(2.6)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = AnimationSettings.EaseInOut };
+        translate.BeginAnimation(TranslateTransform.YProperty, bob);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, breathe);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, breathe);
+    }
+
+    private static void OnFloatUnloaded(object sender, RoutedEventArgs e)
+    {
+        var fe = (FrameworkElement)sender;
+        fe.RenderTransform = Transform.Identity;
+    }
 }

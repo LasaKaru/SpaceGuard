@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
+using SpaceGuard.Core;
 using SpaceGuard.Core.Models;
 using SpaceGuard.Core.Services.Drives;
 using SpaceGuard.Core.Services.Settings;
@@ -31,6 +32,20 @@ public sealed class TrayIconService : INotificationService, IDisposable
     public event EventHandler? SettingsRequested;
     public event EventHandler? ExitRequested;
 
+    private static string AppVersion => typeof(TrayIconService).Assembly.GetName().Version?.ToString(3) ?? "1.0.0";
+
+    private static void OpenLink(string uri)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // No browser or mail client registered: nothing useful to do from the tray.
+        }
+    }
+
     public TrayIconService(IDriveService drives, ISettingsService settings)
     {
         _drives = drives;
@@ -48,6 +63,10 @@ public sealed class TrayIconService : INotificationService, IDisposable
         menu.Items.Add("Open SpaceGuard", null, (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty)).Font = new Font(menu.Font, System.Drawing.FontStyle.Bold);
         menu.Items.Add("Quick Safe Scan", null, (_, _) => QuickScanRequested?.Invoke(this, EventArgs.Empty));
         menu.Items.Add("Settings", null, (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty));
+        menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add("Email support…", null, (_, _) => OpenLink(Brand.SupportMailto(AppVersion)));
+        menu.Items.Add("Visit helao2.com", null, (_, _) => OpenLink(Brand.Website));
+        menu.Items.Add(new Forms.ToolStripLabel($"SpaceGuard {AppVersion} · by {Brand.Company}") { ForeColor = System.Drawing.Color.Gray });
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty));
 

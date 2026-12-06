@@ -1,3 +1,4 @@
+using SpaceGuard.Core;
 using SpaceGuard.Core.Services.Duplicates;
 using System.Collections.ObjectModel;
 using System.Reflection;
@@ -57,12 +58,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     private bool _loading;
 
     private readonly IFileHashCache _hashCache;
+    private readonly IClipboardService _clipboard;
 
     public SettingsViewModel(ISettingsService settings, IThemeService theme, IScheduleService schedule, IAutoStartService autoStart,
         IDriveService drives, IScanService scan, IDialogService dialogs, IFilePickerService files, IToastService toasts,
-        ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache)
+        ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache, IClipboardService clipboard)
     {
         _hashCache = hashCache;
+        _clipboard = clipboard;
         _settings = settings;
         _themeService = theme;
         _schedule = schedule;
@@ -399,6 +402,38 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     [RelayCommand]
     private void OpenDataFolder() => _system.OpenInExplorer(_settings.DataFolder);
 
+    // ------------------------------------------------------------------ About & support
+
+    public string Company => Brand.Company;
+    public string Website => Brand.Website.Replace("https://", string.Empty).TrimEnd('/');
+    public string SupportEmail => Brand.SupportEmail;
+    public string CopyrightText => $"© {DateTime.Now.Year} {Brand.Company}. All rights reserved.";
+
+    public IReadOnlyList<CreditItem> Credits { get; } = new List<CreditItem>
+    {
+        new("CommunityToolkit.Mvvm", "MVVM source generators", "MIT"),
+        new("Microsoft.Extensions.DependencyInjection", "Dependency injection", "MIT"),
+        new("System.IO.Hashing", "XxHash64 / XxHash128 for duplicate detection", "MIT"),
+        new("System.Management", "Disk health (WMI)", "MIT"),
+        new(".NET 8 & WPF", "Runtime and UI framework", "MIT"),
+    };
+
+    [RelayCommand]
+    private void OpenWebsite() => _system.OpenUri(Brand.Website);
+
+    [RelayCommand]
+    private void EmailSupport() => _system.OpenUri(Brand.SupportMailto(Version));
+
+    [RelayCommand]
+    private void EmailDevelopment() => _system.OpenUri(Brand.DevelopmentMailto());
+
+    [RelayCommand]
+    private void CopySupportEmail()
+    {
+        _clipboard.SetText(Brand.SupportEmail);
+        _toasts.Show($"{Brand.SupportEmail} copied.", NotificationKind.Success);
+    }
+
     [RelayCommand]
     private void ClearHashCache()
     {
@@ -407,3 +442,5 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
         _toasts.Show(count == 0 ? "The duplicate cache was already empty." : $"Cleared {count:N0} remembered file hashes.", NotificationKind.Info);
     }
 }
+
+public sealed record CreditItem(string Name, string Purpose, string License);

@@ -7,8 +7,10 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Version>1.0.0</Version>
     <Product>SpaceGuard</Product>
-    <Company>SpaceGuard</Company>
-    <Copyright>Copyright © 2026 SpaceGuard</Copyright>
+    <Company>HelaO2</Company>
+    <Copyright>Copyright © 2026 HelaO2</Copyright>
+    <Authors>HelaO2</Authors>
+    <PackageProjectUrl>https://helao2.com/</PackageProjectUrl>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
 </Project>

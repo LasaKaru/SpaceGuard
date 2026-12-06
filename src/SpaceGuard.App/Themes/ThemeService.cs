@@ -25,6 +25,20 @@ public sealed class ThemeService : IThemeService
 
     public event EventHandler? ThemeChanged;
 
+    private static readonly Dictionary<string, ImageSource> Images = new();
+
+    private static ImageSource LoadImage(string relative)
+    {
+        if (Images.TryGetValue(relative, out var cached)) return cached;
+        var image = new System.Windows.Media.Imaging.BitmapImage();
+        image.BeginInit();
+        image.UriSource = new Uri($"pack://application:,,,/{relative}", UriKind.Absolute);
+        image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        image.EndInit();
+        image.Freeze();
+        return Images[relative] = image;
+    }
+
     public void Apply(ThemeMode mode, string accentHex, AnimationLevel animations)
     {
         _mode = mode;
@@ -69,6 +83,9 @@ public sealed class ThemeService : IThemeService
             _initialized = true;
             SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         }
+
+        // Brand artwork: navy wordmark on light themes, light wordmark on dark themes.
+        resources["Image.BrandLogo"] = LoadImage(IsDark ? "Assets/HelaO2-logo-light.png" : "Assets/HelaO2-logo.png");
 
         foreach (Window w in Application.Current.Windows) ApplyTitleBar(w);
         ThemeChanged?.Invoke(this, EventArgs.Empty);
