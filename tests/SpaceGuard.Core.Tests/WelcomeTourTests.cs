@@ -23,7 +23,7 @@ public class WelcomeTourTests
     }
 
     [Fact]
-    public void Steps_navigate_and_finish()
+    public async Task Steps_navigate_and_finish()
     {
         var tour = new WelcomeTourViewModel(false, true, true, true);
         Assert.True(tour.IsFirst);
@@ -45,7 +45,7 @@ public class WelcomeTourTests
 
         tour.NextCommand.Execute(null);
         Assert.True(tour.Finished);
-        Assert.True(tour.Completion.Result);
+        Assert.True(await tour.Completion);
     }
 
     [Fact]
