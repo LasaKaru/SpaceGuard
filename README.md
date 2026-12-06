@@ -5,6 +5,7 @@
 <sub>A product by **[HelaO2](https://helao2.com/)** · support: [support@helao2.com](mailto:support@helao2.com)</sub>
 
 SpaceGuard is a disk cleaning and optimization app for Windows 10 and 11, built with .NET 8 and WPF.
+It cleans junk files, invalid Windows registry entries, large and duplicate files, and browser traces.
 It is designed around one rule: **nothing is ever removed without a preview and your confirmation**,
 and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches…) are protected by default.
 
@@ -26,6 +27,7 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
   | Apps | GPU shader caches, residual folders of uninstalled apps |
   | Other | Recycle Bin, empty folders |
   | Advanced | Hibernation file (safely disabled via `powercfg`), old System Restore points (with strong warning) |
+  | Privacy (opt-in) | Browsing history, cookies, and saved tabs and sessions for Edge, Chrome, Brave, Vivaldi, Opera and Firefox. Never pre-selected; passwords, bookmarks and autofill are never touched |
 
 - Results are expandable category cards sorted by size, with risk badges (Safe / Review / Advanced), search, "select recommended", per-item **Open location** and **Never clean this**.
 - A big **Clean Selected** button that is only enabled when something is selected, and a confirmation dialog with the **exact size impact** per category.
@@ -49,12 +51,14 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 ### Installed Apps
 - Every installed program (per machine, per user, 32- and 64-bit) with size, publisher, version and install date. Hidden components and Windows updates are filtered out.
 - Search, sort by size, name, install date or publisher, and measure the install folder of apps that don't report a size.
-- **Uninstall** starts the app's own uninstaller after a confirmation. SpaceGuard never deletes program files itself. Afterwards, Smart Clean can find leftovers.
+- **Uninstall** starts the app's own uninstaller after a confirmation. SpaceGuard never deletes program files itself.
+- **Leftover cleanup right after an uninstall.** When the uninstaller finishes, SpaceGuard looks for folders and settings keys named exactly after the app (or *Publisher\App*) in Program Files, AppData, LocalAppData and ProgramData. Anything shared with an app that is still installed, protected, or outside those places is never suggested. You untick what you want to keep; folders go to the Recycle Bin and registry keys are backed up first.
 
 ### Optimize
 - **Startup manager** using the same reversible *StartupApproved* flags as Task Manager, with impact estimates.
 - **Safe service recommendations** (Fax, Retail Demo, Remote Registry…). The original start type is backed up so every change can be reverted.
 - **Safe Optimize**: applies only recommended, low-risk tweaks after confirmation.
+- **Registry cleaner** for entries that point at files or folders that are definitely gone: obsolete uninstall entries, App Paths, startup commands, shared DLL counts, the program-name cache, installer folders and help files. It only looks in those places, skips unplugged drives, network paths and MSI-managed entries, writes a **.reg backup before every fix** (one-click restore from the same tab), re-checks each entry right before removing it, and supports an ignore list.
 - Storage Sense shortcut and a **disk health** overview (Windows Storage reliability data).
 
 ### Safety Center
@@ -68,6 +72,9 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 - **Smart suggestions** on the dashboard: a large Recycle Bin, Windows.old, a big hibernation file, old Downloads, many startup apps, a scan that is overdue, no schedule set… Each has a one-click action and can be dismissed.
 - System tray icon whose ring shows how full the system drive is, with a quick scan menu and low-space warnings.
 - Scheduled cleaning (daily/weekly/monthly): *scan & notify* or *clean safe categories*, in-app or via Windows Task Scheduler.
+- **Windows 11-style notifications** in the notification center, with buttons such as *Quick scan* and *Review*. They fall back to classic tray balloons if you turn them off or Windows blocks them.
+- **Welcome tour** on first run: a short look around plus quick choices (start with Windows, low-space warnings, notifications, update checks). Replay it from *Settings → About*.
+- **Check for updates** against this repository's GitHub Releases: on demand from *Settings → About*, or quietly once a day with one notification per new version. It shows the release notes and opens the download in your browser; nothing is installed automatically.
 - Dark / Light / System theme with smooth colour transitions, accent colour picker, animation intensity (Full / Reduced / Off).
 - Settings export/import (password never exported), keyboard shortcuts, Per-Monitor-V2 high DPI, long path support, automation names for screen readers.
 
@@ -90,8 +97,9 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 2. **Preview & confirm.** Every destructive action goes through a confirmation that lists the exact items and bytes. Advanced items need an explicit acknowledgement checkbox.
 3. **Re-validated at delete time.** Right before each file is removed, `CleaningService` checks it again against the system-critical list, protection rules and the never-clean list. A rule added after the scan still applies.
 4. **File-by-file directory removal.** A selected folder is emptied file by file, so a protected child inside it survives and the folder is kept.
-5. **Conservative defaults.** Temp files younger than 24 h are skipped, freshly created empty folders are left alone, user files go to the Recycle Bin, `pnputil` is never run with `/force`, and services are changed with their original start type saved.
-6. **Dry-run mode** simulates everything and produces the full report without deleting anything.
+5. **Registry changes are backed up.** Registry cleaning works from a short allow-list of keys, always writes a `.reg` backup first, and stops without changing anything if the backup fails.
+6. **Conservative defaults.** Temp files younger than 24 h are skipped, freshly created empty folders are left alone, user files go to the Recycle Bin, `pnputil` is never run with `/force`, and services are changed with their original start type saved.
+7. **Dry-run mode** simulates everything and produces the full report without deleting anything.
 
 ---
 
@@ -136,6 +144,10 @@ dotnet test tests/SpaceGuard.Core.Tests
 dotnet run --project src/SpaceGuard.App
 ```
 
+### Publishing a release (for the in-app update check)
+
+The app looks at `https://api.github.com/repos/LasaKaru/SpaceGuard/releases/latest`. Publish a normal (not draft, not pre-release) release whose tag is the version, e.g. `v1.1.0`, and bump `<Version>` in `Directory.Build.props` to match. Attach an installer or zip: the app prefers `.msi`, then `.exe`, `.msix`, `.zip`, and favours names containing `x64` or `setup`.
+
 Self-contained single-file publish:
 
 ```bash
@@ -166,6 +178,7 @@ dotnet run --project src/SpaceGuard.Cli -- scan --deep
 | `large [-p folder] [--min 500MB] [--older-than 365] [-n 20]` | Largest files |
 | `duplicates [-p folder] [--min 1MB]` | Exact duplicates (read-only) |
 | `apps`, `insights`, `history` | Installed programs, suggestions, past cleanups |
+| `registry` | Invalid registry entries (read-only; fix them in the app) |
 | `protect check <path>` / `protect list` | Is a path protected? (exit code 0 = protected) |
 
 Every command accepts `--json`. Exit codes: 0 success, 1 failure, 2 usage error, 130 cancelled.
@@ -178,8 +191,8 @@ Some categories (Windows Update, system logs, driver store, hibernation, restore
 
 ## Roadmap
 
-- **Next:** Sinhala localization, toast notifications via the Windows App SDK, per-app leftover cleanup after uninstall.
-- **Later:** plugin API for community scan providers, MSIX packaging and winget, signed releases with auto-update.
+- **Next:** Sinhala localization, an installer published to GitHub Releases (so the update check has something to offer), winget.
+- **Later:** plugin API for community scan providers, MSIX packaging, signed releases.
 
 ## Support, development & credits
 
@@ -192,7 +205,7 @@ SpaceGuard is designed and developed by **[HelaO2](https://helao2.com/)**.
 
 You can reach HelaO2 from the app's sidebar footer (*Product by HelaO2*), *Settings → About & support*, the tray menu, the footer of HTML reports, and `spaceguard --version`.
 
-Open-source components (all MIT): CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection, System.IO.Hashing, System.Management, .NET 8 and WPF.
+Open-source components (all MIT): CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInjection, Microsoft.Toolkit.Uwp.Notifications, System.IO.Hashing, System.Management, .NET 8 and WPF.
 
 ## Free vs Pro (planned)
 

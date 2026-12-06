@@ -438,6 +438,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     {
         new("CommunityToolkit.Mvvm", "MVVM source generators", "MIT"),
         new("Microsoft.Extensions.DependencyInjection", "Dependency injection", "MIT"),
+        new("Microsoft.Toolkit.Uwp.Notifications", "Windows notifications", "MIT"),
         new("System.IO.Hashing", "XxHash64 / XxHash128 for duplicate detection", "MIT"),
         new("System.Management", "Disk health (WMI)", "MIT"),
         new(".NET 8 & WPF", "Runtime and UI framework", "MIT"),
