@@ -13,6 +13,25 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 
 ---
 
+## Screenshots
+
+Captured automatically by the CI smoke test on a fresh Windows runner (default light theme, first run).
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Smart Clean](docs/screenshots/smart-clean.png) |
+| **Dashboard** | **Smart Clean** |
+| ![Installed Apps](docs/screenshots/installed-apps.png) | ![Optimize](docs/screenshots/optimize.png) |
+| **Installed Apps** | **Optimize** |
+| ![Safety Center](docs/screenshots/safety-center.png) | ![Settings](docs/screenshots/settings.png) |
+| **Safety Center** | **Settings** |
+| ![Duplicates](docs/screenshots/duplicates.png) | ![Large Files](docs/screenshots/large-files.png) |
+| **Duplicate Finder** | **Large Files** |
+| ![Space Map](docs/screenshots/space-map.png) | ![Welcome tour](docs/screenshots/welcome-tour.png) |
+| **Space Map** | **First-run welcome tour** |
+
+---
+
 ## Features
 
 ### Smart Clean
