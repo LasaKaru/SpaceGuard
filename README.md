@@ -158,6 +158,8 @@ git tag v1.1.0
 git push origin v1.1.0
 ```
 
+Each release also carries `winget-manifests-<version>.zip`, ready to submit to the Windows Package Manager; see [docs/winget.md](docs/winget.md).
+
 The app's *Check for updates* reads `https://api.github.com/repos/LasaKaru/SpaceGuard/releases/latest`, which only returns normal releases (a tag such as `v1.2.0-beta.1` becomes a pre-release and is not offered). The version is taken from the tag, so `Directory.Build.props` doesn't need editing for a release. Every push also runs `.github/workflows/build.yml`, which builds and tests on Windows and keeps the latest build as a downloadable artifact.
 
 Self-contained single-file publish:
@@ -197,13 +199,13 @@ Every command accepts `--json`. Exit codes: 0 success, 1 failure, 2 usage error,
 
 Some categories (Windows Update, system logs, driver store, hibernation, restore points, services) need administrator rights. SpaceGuard runs as a standard user and offers **Run as administrator** when needed.
 
-> **Note on this version:** `SpaceGuard.Core`, `SpaceGuard.ViewModels`, `SpaceGuard.Cli` and the test project were built and tested (157 passing tests) on Linux with `EnableWindowsTargeting`. The WPF project (`SpaceGuard.App`) could not be compiled in that environment because it lacks the Windows Desktop SDK. Build it on Windows with the command above. Please report any XAML build errors.
+> **Continuous integration:** every push is built on Windows by GitHub Actions (all projects, warnings treated as errors), runs the 225 unit tests, publishes the app, launches it and visits every page as a smoke test (screenshots are kept as a build artifact).
 
 ---
 
 ## Roadmap
 
-- **Next:** Sinhala localization, an installer published to GitHub Releases (so the update check has something to offer), winget.
+- **Next:** Sinhala localization, the first tagged release (so the update check has something to offer) and its winget submission.
 - **Later:** plugin API for community scan providers, MSIX packaging, signed releases.
 
 ## Support, development & credits

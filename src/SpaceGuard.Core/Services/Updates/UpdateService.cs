@@ -191,9 +191,9 @@ public sealed class UpdateService : IUpdateService
             page, published, downloadUrl, downloadName, downloadBytes);
     }
 
-    /// <summary>Command-line tool, symbols and source archives are not the app download.</summary>
+    /// <summary>Command-line tool, symbols, source and winget-manifest archives are not the app download.</summary>
     private static bool IsSideAsset(string name) =>
-        new[] { "cli", "symbols", "pdb", "source", "src" }.Any(w =>
+        new[] { "cli", "symbols", "pdb", "source", "src", "winget", "manifests" }.Any(w =>
             System.Text.RegularExpressions.Regex.IsMatch(name, $@"(^|[-_. ]){w}([-_. ]|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
     private static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

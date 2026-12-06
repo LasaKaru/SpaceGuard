@@ -52,6 +52,15 @@ jobs:
         shell: pwsh
         run: ./.github/scripts/smoke-test.ps1 -Exe publish/SpaceGuard/SpaceGuard.exe -Out screenshots
 
+      - name: Winget manifests (dry run)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ci-dist | Out-Null
+          Compress-Archive -Path publish/SpaceGuard/* -DestinationPath ci-dist/SpaceGuard-0.0.0-ci-win-x64.zip
+          Compress-Archive -Path publish/cli/* -DestinationPath ci-dist/spaceguard-cli-0.0.0-ci-win-x64.zip
+          ./.github/scripts/winget-manifests.ps1 -Version 0.0.0-ci -AppZip ci-dist/SpaceGuard-0.0.0-ci-win-x64.zip -CliZip ci-dist/spaceguard-cli-0.0.0-ci-win-x64.zip -Out ci-dist/winget
+          Get-ChildItem ci-dist/winget -Recurse -Filter *.yaml | ForEach-Object { Write-Host "--- $($_.Name)"; Get-Content $_.FullName }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

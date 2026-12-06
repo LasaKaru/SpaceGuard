@@ -65,6 +65,9 @@ jobs:
           Get-ChildItem publish/cli -Filter *.pdb | Remove-Item
           Compress-Archive -Path publish/SpaceGuard/* -DestinationPath "dist/SpaceGuard-$v-win-x64.zip"
           Compress-Archive -Path publish/cli/* -DestinationPath "dist/spaceguard-cli-$v-win-x64.zip"
+          ./.github/scripts/winget-manifests.ps1 -Version $v -Repository "${{ github.repository }}" `
+            -AppZip "dist/SpaceGuard-$v-win-x64.zip" -CliZip "dist/spaceguard-cli-$v-win-x64.zip" -Out winget
+          Compress-Archive -Path winget/* -DestinationPath "dist/winget-manifests-$v.zip"
           Get-ChildItem dist/*.zip | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $($_.Name)" | Add-Content dist/SHA256SUMS.txt
