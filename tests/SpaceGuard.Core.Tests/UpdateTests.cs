@@ -115,6 +115,18 @@ public class UpdateTests
     }
 
     [Fact]
+    public void Release_workflow_assets_pick_the_app_zip_not_the_cli()
+    {
+        var r = UpdateService.Parse("""
+            { "tag_name": "v1.1.0", "assets": [
+              { "name": "spaceguard-cli-1.1.0-win-x64.zip", "browser_download_url": "https://github.com/x/cli.zip", "size": 5 },
+              { "name": "SHA256SUMS.txt", "browser_download_url": "https://github.com/x/sums.txt", "size": 1 },
+              { "name": "SpaceGuard-1.1.0-win-x64.zip", "browser_download_url": "https://github.com/x/app.zip", "size": 9 } ] }
+            """);
+        Assert.Equal("SpaceGuard-1.1.0-win-x64.zip", r!.DownloadName);
+    }
+
+    [Fact]
     public void Drafts_prereleases_and_bad_links_are_handled()
     {
         Assert.Null(UpdateService.Parse("""{ "tag_name": "v2.0.0", "prerelease": true }"""));

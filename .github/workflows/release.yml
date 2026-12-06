@@ -1,0 +1,83 @@
+name: Release
+
+# Push a tag like v1.1.0 to build, test and publish a GitHub release.
+# The app's "Check for updates" reads the latest published release.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, e.g. v1.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: Resolve version
+        id: v
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+)(-[0-9A-Za-z.-]+)?$') { throw "Tag '$tag' is not vMAJOR.MINOR.PATCH" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
+          "numeric=$($Matches[1])" >> $env:GITHUB_OUTPUT
+          "prerelease=$([bool]$Matches[2])".ToLower() >> $env:GITHUB_OUTPUT
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.v.outputs.tag }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test
+        run: dotnet test tests/SpaceGuard.Core.Tests -c Release -p:Version=${{ steps.v.outputs.numeric }}
+
+      - name: Publish app
+        run: >
+          dotnet publish src/SpaceGuard.App -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.v.outputs.numeric }} -p:InformationalVersion=${{ steps.v.outputs.version }}
+          -o publish/SpaceGuard
+
+      - name: Publish CLI
+        run: >
+          dotnet publish src/SpaceGuard.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+          -p:Version=${{ steps.v.outputs.numeric }} -p:InformationalVersion=${{ steps.v.outputs.version }}
+          -o publish/cli
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = "${{ steps.v.outputs.version }}"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Get-ChildItem publish/SpaceGuard -Filter *.pdb | Remove-Item
+          Get-ChildItem publish/cli -Filter *.pdb | Remove-Item
+          Compress-Archive -Path publish/SpaceGuard/* -DestinationPath "dist/SpaceGuard-$v-win-x64.zip"
+          Compress-Archive -Path publish/cli/* -DestinationPath "dist/spaceguard-cli-$v-win-x64.zip"
+          Get-ChildItem dist/*.zip | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Add-Content dist/SHA256SUMS.txt
+          }
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.v.outputs.tag }}"
+          $flags = @("--title", "SpaceGuard ${{ steps.v.outputs.version }}", "--generate-notes", "--verify-tag")
+          if ("${{ steps.v.outputs.prerelease }}" -eq "true") { $flags += "--prerelease" }
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag (Get-ChildItem dist/*).FullName --clobber }
+          else { gh release create $tag (Get-ChildItem dist/*).FullName @flags }

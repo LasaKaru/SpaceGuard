@@ -170,6 +170,7 @@ public sealed class UpdateService : IUpdateService
                 .Where(a => a.Url is not null && a.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 .Select(a => (a.Name, a.Url, a.Size, Rank: Array.FindIndex(InstallerExtensions, e => a.Name.EndsWith(e, StringComparison.OrdinalIgnoreCase))))
                 .Where(a => a.Rank >= 0)
+                .Where(a => !IsSideAsset(a.Name))
                 .OrderBy(a => a.Rank)
                 .ThenByDescending(a => a.Name.Contains("x64", StringComparison.OrdinalIgnoreCase) || a.Name.Contains("setup", StringComparison.OrdinalIgnoreCase))
                 .ToList();
@@ -189,6 +190,11 @@ public sealed class UpdateService : IUpdateService
         return new ReleaseInfo(version, string.IsNullOrWhiteSpace(title) ? $"{Brand.Product} {version}" : title.Trim(), Str(root, "body")?.Trim(),
             page, published, downloadUrl, downloadName, downloadBytes);
     }
+
+    /// <summary>Command-line tool, symbols and source archives are not the app download.</summary>
+    private static bool IsSideAsset(string name) =>
+        new[] { "cli", "symbols", "pdb", "source", "src" }.Any(w =>
+            System.Text.RegularExpressions.Regex.IsMatch(name, $@"(^|[-_. ]){w}([-_. ]|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
 
     private static string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
     private static bool Bool(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
