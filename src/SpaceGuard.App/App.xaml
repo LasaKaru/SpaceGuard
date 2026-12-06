@@ -27,6 +27,7 @@
             <DataTemplate DataType="{x:Type vmd:MessageDialogViewModel}"><dialogs:MessageDialogView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmd:PasswordDialogViewModel}"><dialogs:PasswordDialogView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmd:TextInputDialogViewModel}"><dialogs:TextInputDialogView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmd:LeftoversDialogViewModel}"><dialogs:LeftoversDialogView /></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

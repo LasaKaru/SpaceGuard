@@ -10,6 +10,8 @@ public interface IDialogService
     /// <summary>Returns null if cancelled.</summary>
     Task<string?> PromptPasswordAsync(string title, string message, bool isNewPassword = false);
     Task<string?> PromptTextAsync(string title, string prompt, string placeholder = "", string? initial = null);
+    /// <summary>Shows any dialog view model; true when it completed with its main action.</summary>
+    Task<bool> ShowDialogAsync(DialogViewModelBase dialog);
 }
 
 /// <summary>Hosts one in-window modal dialog at a time (the view renders <see cref="Current"/>).</summary>
@@ -38,6 +40,8 @@ public sealed partial class DialogHostViewModel : ObservableObject, IDialogServi
             _gate.Release();
         }
     }
+
+    public Task<bool> ShowDialogAsync(DialogViewModelBase dialog) => ShowAsync(dialog);
 
     public Task<bool> ConfirmAsync(ConfirmationRequest request) => ShowAsync(new ConfirmDialogViewModel(request));
 

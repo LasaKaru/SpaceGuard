@@ -53,6 +53,7 @@ public static class ServiceRegistration
         services.AddSingleton<IInsightsService, InsightsService>();
         services.AddSingleton<IInstalledAppsService, InstalledAppsService>();
         services.AddSingleton<IRegistryCleanerService, RegistryCleanerService>();
+        services.AddSingleton<IAppLeftoverService, AppLeftoverService>();
         return services;
     }
 }

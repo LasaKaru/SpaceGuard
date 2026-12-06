@@ -6,6 +6,8 @@ using SpaceGuard.Core.Models;
 using SpaceGuard.Core.Services.Apps;
 using SpaceGuard.Core.Services.Cleaning;
 using SpaceGuard.Core.Services.Logging;
+using SpaceGuard.Core.Services.Settings;
+using SpaceGuard.Core.Utilities;
 using SpaceGuard.ViewModels.Abstractions;
 using SpaceGuard.ViewModels.Dialogs;
 using SpaceGuard.ViewModels.Infrastructure;
@@ -52,7 +54,16 @@ public sealed partial class InstalledAppViewModel : ObservableObject
 
     [ObservableProperty] private bool _isMeasured;
     [ObservableProperty] private double _ratio;
-    [ObservableProperty] private bool _isUninstalling;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private bool _isUninstalling;
+
+    /// <summary>"Waiting for the uninstaller…", "Looking for leftovers…".</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    private string? _status;
+
+    public bool HasStatus => IsUninstalling && !string.IsNullOrEmpty(Status);
 
     public bool HasSize => Size > 0;
 }
@@ -66,12 +77,25 @@ public sealed partial class AppsViewModel : ObservableObject, IPageViewModel, IR
     private readonly IToastService _toasts;
     private readonly IMessenger _messenger;
     private readonly ILogService _log;
+    private readonly IAppLeftoverService _leftovers;
+    private readonly ICleaningGuard _guard;
+    private readonly IHistoryService _history;
+    private readonly ISettingsService _settings;
     private List<InstalledAppViewModel> _all = new();
     private CancellationTokenSource? _measureCts;
+    private readonly CancellationTokenSource _lifetime = new();
+
+    /// <summary>How long to wait for an uninstaller before giving up on the leftover check.</summary>
+    internal static TimeSpan UninstallWaitTimeout { get; set; } = TimeSpan.FromMinutes(30);
 
     public AppsViewModel(IInstalledAppsService apps, ISystemActionService system, IDialogService dialogs, IClipboardService clipboard,
-        IToastService toasts, IMessenger messenger, ILogService log)
+        IToastService toasts, IMessenger messenger, ILogService log, IAppLeftoverService leftovers, ICleaningGuard guard,
+        IHistoryService history, ISettingsService settings)
     {
+        _leftovers = leftovers;
+        _guard = guard;
+        _history = history;
+        _settings = settings;
         _apps = apps;
         _system = system;
         _dialogs = dialogs;
@@ -200,10 +224,10 @@ public sealed partial class AppsViewModel : ObservableObject, IPageViewModel, IR
     [RelayCommand]
     private void OpenWindowsSettings() => _system.OpenUri("ms-settings:appsfeatures");
 
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task UninstallAsync(InstalledAppViewModel? app)
     {
-        if (app is null) return;
+        if (app is null || app.IsUninstalling) return;
         if (!app.CanUninstall)
         {
             await _dialogs.ShowMessageAsync("Can't uninstall here", $"{app.Name} doesn't register an uninstaller. Use Windows Settings → Apps instead.", MessageKind.Warning);
@@ -222,22 +246,80 @@ public sealed partial class AppsViewModel : ObservableObject, IPageViewModel, IR
         });
         if (!ok) return;
 
+        if (!_apps.LaunchUninstaller(app.Model, out var error))
+        {
+            await _dialogs.ShowMessageAsync("Couldn't start the uninstaller", error ?? "Unknown error.", MessageKind.Error);
+            return;
+        }
+
+        _toasts.Show($"Uninstaller for {app.Name} started. SpaceGuard will look for leftovers when it finishes.", NotificationKind.Info);
+        await FollowUninstallAsync(app);
+    }
+
+    /// <summary>Waits for the uninstaller to finish, then offers to clean what the app left behind.</summary>
+    internal async Task FollowUninstallAsync(InstalledAppViewModel app)
+    {
         app.IsUninstalling = true;
+        app.Status = "Waiting for the uninstaller to finish…";
         try
         {
-            if (_apps.LaunchUninstaller(app.Model, out var error))
+            if (!await _leftovers.WaitForRemovalAsync(app.Model, UninstallWaitTimeout, _lifetime.Token))
             {
-                _toasts.Show($"Uninstaller for {app.Name} started. Press F5 to refresh when it's done, then scan for leftovers in Smart Clean.", NotificationKind.Info);
+                _toasts.Show($"{app.Name} is still installed. If you cancelled the uninstaller, nothing was changed.", NotificationKind.Info);
+                return;
             }
-            else
+
+            _all.Remove(app);
+            UpdateTotals();
+            ApplyFilter();
+
+            app.Status = "Looking for leftovers…";
+            var scan = await _leftovers.FindAsync(app.Model, _all.Select(a => a.Model).ToList(), _lifetime.Token);
+            if (scan.IsEmpty)
             {
-                await _dialogs.ShowMessageAsync("Couldn't start the uninstaller", error ?? "Unknown error.", MessageKind.Error);
+                _toasts.Show($"{app.Name} was removed cleanly. No leftovers found.", NotificationKind.Success);
+                return;
             }
+
+            var dialog = new LeftoversDialogViewModel(scan, _settings.Current.DryRunMode);
+            if (!await _dialogs.ShowDialogAsync(dialog) || !await _guard.AuthorizeAsync()) return;
+
+            var result = await _leftovers.RemoveAsync(app.Model, dialog.SelectedFolders, dialog.SelectedKeys, _lifetime.Token);
+            _history.Add(new HistoryEntry
+            {
+                FreedBytes = result.FreedBytes,
+                ItemsRemoved = result.RemovedFolders + result.RemovedKeys,
+                ItemsFailed = result.Failed,
+                Kind = "App leftovers",
+                DryRun = result.DryRun,
+                DurationSeconds = result.Files?.Duration.TotalSeconds ?? 0,
+            });
+            _toasts.Show(Summarize(app.Name, result), result.Failed > 0 ? NotificationKind.Warning : NotificationKind.Success);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Leftover cleanup for {app.Name} failed.", ex);
+            _toasts.Show($"Couldn't finish cleaning up after {app.Name}: {ex.Message}", NotificationKind.Error);
         }
         finally
         {
             app.IsUninstalling = false;
+            app.Status = null;
         }
+    }
+
+    internal static string Summarize(string appName, LeftoverCleanResult r)
+    {
+        string V(string past) => r.DryRun ? $"would be {past}" : past;
+        var parts = new List<string>();
+        if (r.RemovedFolders > 0) parts.Add($"{r.RemovedFolders} {(r.RemovedFolders == 1 ? "folder" : "folders")} ({ByteSize.Format(r.FreedBytes)}) {V("moved to the Recycle Bin")}");
+        if (r.RemovedKeys > 0) parts.Add($"{r.RemovedKeys} registry {(r.RemovedKeys == 1 ? "key" : "keys")} {V("removed")} (backup saved)");
+        if (r.Failed > 0) parts.Add($"{r.Failed} couldn't be removed");
+        var text = parts.Count == 0 ? $"Nothing was removed for {appName}." : $"{appName}: " + string.Join(", ", parts) + ".";
+        return r.DryRun ? "Dry run. " + text : text;
     }
 
     [RelayCommand]

@@ -33,6 +33,18 @@ internal sealed class FakeDialogs : IDialogService
         return Task.FromResult(Answer);
     }
 
+    public List<DialogViewModelBase> Dialogs { get; } = new();
+
+    /// <summary>Called with each custom dialog before it is answered (e.g. to untick items).</summary>
+    public Action<DialogViewModelBase>? OnDialog { get; set; }
+
+    public Task<bool> ShowDialogAsync(DialogViewModelBase dialog)
+    {
+        Dialogs.Add(dialog);
+        OnDialog?.Invoke(dialog);
+        return Task.FromResult(Answer);
+    }
+
     public Task<string?> PromptPasswordAsync(string title, string message, bool isNewPassword = false) => Task.FromResult<string?>(null);
     public Task<string?> PromptTextAsync(string title, string prompt, string placeholder = "", string? initial = null) => Task.FromResult(initial);
 }
