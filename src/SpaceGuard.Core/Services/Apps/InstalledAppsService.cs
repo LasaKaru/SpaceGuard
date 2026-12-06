@@ -169,25 +169,5 @@ public sealed class InstalledAppsService : IInstalledAppsService
         return idx < 0 ? trimmed : trimmed[..idx] + "/X" + trimmed[(idx + 2)..];
     }
 
-    /// <summary>Splits a registry command line into executable and arguments (handles quotes and unquoted paths with spaces).</summary>
-    internal static (string File, string Arguments) SplitCommand(string command)
-    {
-        command = Environment.ExpandEnvironmentVariables(command.Trim());
-        if (command.StartsWith('"'))
-        {
-            var end = command.IndexOf('"', 1);
-            if (end > 1) return (command[1..end], command[(end + 1)..].Trim());
-            return (command.Trim('"'), string.Empty);
-        }
-
-        var exe = command.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-        if (exe > 0)
-        {
-            var cut = exe + 4;
-            return (command[..cut], command[cut..].Trim());
-        }
-
-        var space = command.IndexOf(' ');
-        return space > 0 ? (command[..space], command[(space + 1)..].Trim()) : (command, string.Empty);
-    }
+    internal static (string File, string Arguments) SplitCommand(string command) => CommandLine.Split(command);
 }

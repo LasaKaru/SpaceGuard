@@ -101,8 +101,9 @@ public sealed partial class OptimizeViewModel : ObservableObject, IPageViewModel
     private bool _loaded;
 
     public OptimizeViewModel(IStartupService startup, IOptimizationService optimization, IDiskHealthService health, ISystemActionService system,
-        IDialogService dialogs, IToastService toasts, IAppShell shell, ILogService log)
+        IDialogService dialogs, IToastService toasts, IAppShell shell, ILogService log, RegistryViewModel registry)
     {
+        Registry = registry;
         _startup = startup;
         _optimization = optimization;
         _health = health;
@@ -112,6 +113,9 @@ public sealed partial class OptimizeViewModel : ObservableObject, IPageViewModel
         _shell = shell;
         _log = log;
     }
+
+    /// <summary>The Registry tab.</summary>
+    public RegistryViewModel Registry { get; }
 
     public ObservableCollection<StartupItemViewModel> StartupItems { get; } = new();
     public ObservableCollection<RecommendationViewModel> Recommendations { get; } = new();
@@ -138,6 +142,7 @@ public sealed partial class OptimizeViewModel : ObservableObject, IPageViewModel
     private async Task LoadAsync()
     {
         IsLoading = true;
+        Registry.Load();
         try
         {
             var startupTask = _startup.GetItemsAsync();

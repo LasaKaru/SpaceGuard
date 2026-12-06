@@ -95,6 +95,8 @@ public sealed class AppSettings
     public List<ProtectedRule> ProtectedRules { get; set; } = new();
     /// <summary>Exact files/folders the user never wants touched.</summary>
     public List<string> NeverClean { get; set; } = new();
+    /// <summary>Registry entries the user chose to keep ("Ignore").</summary>
+    public List<string> RegistryIgnore { get; set; } = new();
     public bool DryRunMode { get; set; }
     public bool UseRecycleBinForUserFiles { get; set; } = true;
     public bool UseRecycleBinForSystemCleanup { get; set; }

@@ -11,6 +11,7 @@ using SpaceGuard.Core.Services.Duplicates;
 using SpaceGuard.Core.Services.Insights;
 using SpaceGuard.Core.Services.LargeFiles;
 using SpaceGuard.Core.Services.Protection;
+using SpaceGuard.Core.Services.RegistryCleaning;
 using SpaceGuard.Core.Services.Reports;
 using SpaceGuard.Core.Services.Scanning;
 using SpaceGuard.Core.Services.Security;
@@ -82,6 +83,7 @@ public sealed class CliApp
                 "large" => await LargeAsync(args, ct),
                 "duplicates" or "dupes" => await DuplicatesAsync(args, ct),
                 "apps" => await AppsAsync(args, ct),
+                "registry" => await RegistryAsync(args, ct),
                 "protect" => Protect(args),
                 "insights" => await InsightsAsync(args, ct),
                 "history" => History(args),
@@ -118,6 +120,7 @@ public sealed class CliApp
         ["duplicates"] = new[] { "path", "drive", "min", "hidden", "top" },
         ["dupes"] = new[] { "path", "drive", "min", "hidden", "top" },
         ["apps"] = new[] { "top" },
+        ["registry"] = Array.Empty<string>(),
         ["insights"] = Array.Empty<string>(),
         ["protect"] = new[] { "path" },
     };
@@ -162,6 +165,13 @@ public sealed class CliApp
             Read-only report of exact duplicates (content hash, never names). Use the app to remove copies.
 
             """,
+        "registry" => """
+            Usage: spaceguard registry [--json]
+
+            Read-only. Lists registry entries that point at files or folders that no longer exist.
+            Fixing them (with an automatic .reg backup) is done in the app: Optimize > Registry.
+
+            """,
         "protect" => """
             Usage: spaceguard protect check <path>
                    spaceguard protect list [--json]
@@ -180,6 +190,7 @@ public sealed class CliApp
               large         List the largest files
               duplicates    Find exact duplicate files (read-only)
               apps          Installed programs by size
+              registry      Invalid registry entries (read-only)
               insights      Suggestions for freeing space
               history       Past cleanups
               protect       Check whether a path is protected, or list rules
@@ -605,6 +616,30 @@ public sealed class CliApp
             return Ok;
         }
         Out.Write(Table(apps.Select(a => new[] { a.ReportedBytes > 0 ? ByteSize.Format(a.ReportedBytes) : "?", a.Name, a.Publisher ?? string.Empty }), true, false, false));
+        return Ok;
+    }
+
+    private async Task<int> RegistryAsync(CliArgs args, CancellationToken ct)
+    {
+        if (!OperatingSystem.IsWindows()) throw new CliUsageException("The registry check only runs on Windows.");
+        var issues = await Get<IRegistryCleanerService>().ScanAsync(ct);
+        if (WantsJson(args))
+        {
+            WriteJson(issues.Select(i => new { kind = i.Kind, i.Title, key = i.FullKey, value = i.ValueName, i.MissingPath, i.RequiresAdmin }));
+            return Ok;
+        }
+        if (issues.Count == 0)
+        {
+            Out.WriteLine("No invalid registry entries found.");
+            return Ok;
+        }
+        foreach (var group in issues.GroupBy(i => i.Kind))
+        {
+            Out.WriteLine($"{group.Key} ({group.Count()})");
+            foreach (var i in group) Out.WriteLine($"  {i.Title}{(i.MissingPath is null ? "" : $"  ->  {i.MissingPath}")}");
+        }
+        Out.WriteLine();
+        Out.WriteLine($"{issues.Count} entries. Fix them with a backup in the app: Optimize > Registry.");
         return Ok;
     }
 
