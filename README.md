@@ -2,6 +2,8 @@
 
 **Safe. Smart. Beautiful disk cleaning for Windows.**
 
+[![Build](https://github.com/LasaKaru/SpaceGuard/actions/workflows/build.yml/badge.svg)](https://github.com/LasaKaru/SpaceGuard/actions/workflows/build.yml)
+
 <sub>A product by **[HelaO2](https://helao2.com/)** · support: [support@helao2.com](mailto:support@helao2.com)</sub>
 
 SpaceGuard is a disk cleaning and optimization app for Windows 10 and 11, built with .NET 8 and WPF.
@@ -146,7 +148,17 @@ dotnet run --project src/SpaceGuard.App
 
 ### Publishing a release (for the in-app update check)
 
-The app looks at `https://api.github.com/repos/LasaKaru/SpaceGuard/releases/latest`. Publish a normal (not draft, not pre-release) release whose tag is the version, e.g. `v1.1.0`, and bump `<Version>` in `Directory.Build.props` to match. Attach an installer or zip: the app prefers `.msi`, then `.exe`, `.msix`, `.zip`, and favours names containing `x64` or `setup`.
+Releases are built by GitHub Actions (`.github/workflows/release.yml`). Push a version tag and the workflow tests, builds self-contained win-x64 zips of the app and the CLI, adds SHA-256 sums and creates the GitHub release:
+
+```bash
+git tag v1.1.0
+```
+
+```bash
+git push origin v1.1.0
+```
+
+The app's *Check for updates* reads `https://api.github.com/repos/LasaKaru/SpaceGuard/releases/latest`, which only returns normal releases (a tag such as `v1.2.0-beta.1` becomes a pre-release and is not offered). The version is taken from the tag, so `Directory.Build.props` doesn't need editing for a release. Every push also runs `.github/workflows/build.yml`, which builds and tests on Windows and keeps the latest build as a downloadable artifact.
 
 Self-contained single-file publish:
 
