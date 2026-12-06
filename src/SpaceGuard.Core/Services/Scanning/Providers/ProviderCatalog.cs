@@ -17,6 +17,7 @@ public static class ProviderCatalog
         yield return new ShaderCacheProvider();
         yield return new ChkdskFragmentsProvider();
         foreach (var browser in BrowserCacheProvider.CreateAll()) yield return browser;
+        foreach (var app in AppCacheProvider.CreateAll()) yield return app;
         yield return new ResidualFilesProvider();
         yield return new EmptyFoldersProvider();
         yield return new OldWindowsProvider();

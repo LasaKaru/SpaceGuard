@@ -14,6 +14,12 @@ namespace SpaceGuard.ViewModels.Pages;
 
 public sealed record BreadcrumbItem(string Name, string Path);
 
+public enum SpaceMapView
+{
+    List,
+    Treemap,
+}
+
 public sealed class FolderNodeViewModel
 {
     public FolderNodeViewModel(FolderSizeNode model, long parentTotal, long largest)
@@ -67,6 +73,13 @@ public sealed partial class SpaceMapViewModel : ObservableObject, IPageViewModel
     [ObservableProperty] private string? _loadingPath;
     [ObservableProperty] private long _totalSize;
     [ObservableProperty] private string? _error;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTreemap), nameof(IsList))]
+    private SpaceMapView _view = SpaceMapView.Treemap;
+
+    public bool IsTreemap => View == SpaceMapView.Treemap;
+    public bool IsList => View == SpaceMapView.List;
 
     public bool HasLocation => CurrentPath is not null;
 

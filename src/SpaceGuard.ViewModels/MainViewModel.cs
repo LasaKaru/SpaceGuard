@@ -19,7 +19,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
 
     public MainViewModel(
         DashboardViewModel dashboard, SmartCleanViewModel smartClean, DuplicatesViewModel duplicates, LargeFilesViewModel largeFiles,
-        SpaceMapViewModel spaceMap, OptimizeViewModel optimize, SafetyViewModel safety, SettingsViewModel settings,
+        SpaceMapViewModel spaceMap, AppsViewModel apps, OptimizeViewModel optimize, SafetyViewModel safety, SettingsViewModel settings,
         DialogHostViewModel dialogs, ToastService toasts, IAppShell shell, IMessenger messenger)
     {
         Dialogs = dialogs;
@@ -34,6 +34,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
             [PageKey.Duplicates] = duplicates,
             [PageKey.LargeFiles] = largeFiles,
             [PageKey.SpaceMap] = spaceMap,
+            [PageKey.Apps] = apps,
             [PageKey.Optimize] = optimize,
             [PageKey.Safety] = safety,
             [PageKey.Settings] = settings,
@@ -46,10 +47,11 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
             new(PageKey.Duplicates, "Duplicates", "Copy", "Ctrl+3"),
             new(PageKey.LargeFiles, "Large Files", "LargeFile", "Ctrl+4"),
             new(PageKey.SpaceMap, "Space Map", "Chart", "Ctrl+5"),
-            new(PageKey.Optimize, "Optimize", "Speed", "Ctrl+6"),
-            new(PageKey.Safety, "Safety Center", "Shield", "Ctrl+7"),
+            new(PageKey.Apps, "Installed Apps", "App", "Ctrl+6"),
+            new(PageKey.Optimize, "Optimize", "Speed", "Ctrl+7"),
+            new(PageKey.Safety, "Safety Center", "Shield", "Ctrl+8"),
         };
-        SettingsItem = new NavItemViewModel(PageKey.Settings, "Settings", "Settings", "Ctrl+8");
+        SettingsItem = new NavItemViewModel(PageKey.Settings, "Settings", "Settings", "Ctrl+9");
         AllNavItems = NavItems.Append(SettingsItem).ToList();
 
         messenger.Register(this);

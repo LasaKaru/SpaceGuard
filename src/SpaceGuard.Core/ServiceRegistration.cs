@@ -1,8 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using SpaceGuard.Core.Services.Analyzer;
+using SpaceGuard.Core.Services.Apps;
 using SpaceGuard.Core.Services.Cleaning;
 using SpaceGuard.Core.Services.Drives;
 using SpaceGuard.Core.Services.Duplicates;
+using SpaceGuard.Core.Services.Insights;
 using SpaceGuard.Core.Services.LargeFiles;
 using SpaceGuard.Core.Services.Logging;
 using SpaceGuard.Core.Services.Optimization;
@@ -34,6 +36,7 @@ public static class ServiceRegistration
 
         services.AddSingleton<ISystemActionService, SystemActionService>();
         services.AddSingleton<ICleaningService, CleaningService>();
+        services.AddSingleton<IFileHashCache, FileHashCache>();
         services.AddSingleton<IDuplicateFinderService, DuplicateFinderService>();
         services.AddSingleton<ILargeFileService, LargeFileService>();
         services.AddSingleton<ISpaceAnalyzerService, SpaceAnalyzerService>();
@@ -45,6 +48,9 @@ public static class ServiceRegistration
         services.AddSingleton<IScheduledCleanupRunner, ScheduledCleanupRunner>();
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddSingleton<IReportService, ReportService>();
+        services.AddSingleton<ISpaceTrendService, SpaceTrendService>();
+        services.AddSingleton<IInsightsService, InsightsService>();
+        services.AddSingleton<IInstalledAppsService, InstalledAppsService>();
         return services;
     }
 }

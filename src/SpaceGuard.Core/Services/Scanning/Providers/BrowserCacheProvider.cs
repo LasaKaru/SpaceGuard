@@ -30,6 +30,9 @@ public sealed class BrowserCacheProvider : LocationScanProvider
         yield return Chromium("browser-edge", "Microsoft Edge cache", "Edge", 100, KnownPaths.LocalAppData, "Microsoft", "Edge", "User Data");
         yield return Chromium("browser-chrome", "Google Chrome cache", "Chrome", 101, KnownPaths.LocalAppData, "Google", "Chrome", "User Data");
         yield return Chromium("browser-brave", "Brave cache", "Brave", 102, KnownPaths.LocalAppData, "BraveSoftware", "Brave-Browser", "User Data");
+        yield return Chromium("browser-vivaldi", "Vivaldi cache", "Vivaldi", 104, KnownPaths.LocalAppData, "Vivaldi", "User Data");
+        // Opera keeps each channel ("Opera Stable", "Opera GX Stable") as a profile-like folder.
+        yield return Chromium("browser-opera", "Opera cache", "Opera", 105, KnownPaths.LocalAppData, "Opera Software");
         yield return new BrowserCacheProvider(new CategoryInfo
         {
             Id = "browser-firefox",

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using SpaceGuard.Core.Models;
 using SpaceGuard.Core.Services.Cleaning;
 using SpaceGuard.Core.Services.Drives;
+using SpaceGuard.Core.Services.Insights;
 using SpaceGuard.Core.Services.Protection;
 using SpaceGuard.Core.Services.Reports;
 using SpaceGuard.Core.Services.Settings;
@@ -29,11 +30,17 @@ public sealed partial class DashboardViewModel : ObservableObject, IPageViewMode
     private readonly IToastService _toasts;
     private readonly ISystemActionService _system;
     private readonly IMessenger _messenger;
+    private readonly ISpaceTrendService _trend;
+    private readonly IInsightsService _insights;
     private CancellationTokenSource? _refreshLoop;
+    private CancellationTokenSource? _insightsCts;
 
     public DashboardViewModel(IDriveService drives, ISettingsService settings, IHistoryService history, IProtectionService protection,
-        IReportService reports, IFilePickerService files, IToastService toasts, ISystemActionService system, IMessenger messenger)
+        IReportService reports, IFilePickerService files, IToastService toasts, ISystemActionService system, IMessenger messenger,
+        ISpaceTrendService trend, IInsightsService insights)
     {
+        _trend = trend;
+        _insights = insights;
         _drives = drives;
         _settings = settings;
         _history = history;
@@ -50,6 +57,16 @@ public sealed partial class DashboardViewModel : ObservableObject, IPageViewMode
     public ObservableCollection<DriveViewModel> Drives { get; } = new();
     public ObservableCollection<HistoryEntry> RecentHistory { get; } = new();
     public ObservableCollection<BreakdownItem> Breakdown { get; } = new();
+    public ObservableCollection<Insight> Insights { get; } = new();
+
+    /// <summary>Free space (GB) per day for the system drive, oldest first; drives the sparkline.</summary>
+    [ObservableProperty] private IReadOnlyList<double> _trendValues = Array.Empty<double>();
+    [ObservableProperty] private bool _hasTrend;
+    [ObservableProperty] private string _trendText = "Collecting data…";
+    [ObservableProperty] private string _trendDetail = "SpaceGuard records free space once a day. A trend appears after a few days.";
+    [ObservableProperty] private bool _trendIsWarning;
+    [ObservableProperty] private bool _hasInsights;
+    [ObservableProperty] private bool _isLoadingInsights;
 
     [ObservableProperty] private DriveViewModel? _systemDrive;
     [ObservableProperty] private string _greeting = "Welcome";
@@ -69,7 +86,7 @@ public sealed partial class DashboardViewModel : ObservableObject, IPageViewMode
         Refresh();
         LoadHistory();
         StartRefreshLoop();
-        await Task.CompletedTask;
+        await LoadInsightsAsync();
     }
 
     public Task RefreshAsync()
@@ -142,6 +159,99 @@ public sealed partial class DashboardViewModel : ObservableObject, IPageViewMode
         HasScanned = s.LastScan is not null;
         ReclaimableBytes = s.LastScanReclaimableBytes;
         ProtectedCount = _protection.ActiveRuleCount + s.NeverClean.Count;
+
+        UpdateTrend(models);
+    }
+
+    private void UpdateTrend(IReadOnlyList<DriveModel> models)
+    {
+        var now = DateTime.Now;
+        try
+        {
+            _trend.Record(models, now);
+        }
+        catch (Exception)
+        {
+            // Trend tracking is best effort.
+        }
+        if (SystemDrive is null) return;
+
+        var history = _trend.GetHistory(SystemDrive.RootPath, 30, now);
+        TrendValues = history.Select(h => h.FreeBytes / (double)ByteSize.GB).ToList();
+        var forecast = _trend.Forecast(SystemDrive.RootPath, now);
+        HasTrend = forecast is not null;
+        TrendIsWarning = forecast?.DaysUntilFull is <= 30;
+        if (forecast is null)
+        {
+            TrendText = "Collecting data…";
+            TrendDetail = "SpaceGuard records free space once a day. A trend appears after a few days.";
+            return;
+        }
+
+        var perDay = forecast.BytesPerDay;
+        TrendText = Math.Abs(perDay) < 50 * ByteSize.MB
+            ? "Stable"
+            : perDay < 0 ? $"Losing ~{ByteSize.Format(-perDay)} a day" : $"Gaining ~{ByteSize.Format(perDay)} a day";
+        var change = forecast.Change;
+        var changeText = change == 0 ? "no change" : change < 0 ? $"{ByteSize.Format(-change)} less free space" : $"{ByteSize.Format(change)} more free space";
+        TrendDetail = forecast.DaysUntilFull is { } days
+            ? $"{changeText} in {forecast.DaysCovered} days. At this rate {SystemDrive.Name} is full in ~{days} days."
+            : $"{changeText} over the last {forecast.DaysCovered} days.";
+    }
+
+    [RelayCommand]
+    private async Task LoadInsightsAsync()
+    {
+        _insightsCts?.Cancel();
+        var cts = _insightsCts = new CancellationTokenSource();
+        IsLoadingInsights = true;
+        try
+        {
+            var list = await _insights.GetInsightsAsync(cts.Token);
+            if (cts.IsCancellationRequested) return;
+            Insights.Clear();
+            foreach (var i in list.Take(5)) Insights.Add(i);
+            HasInsights = Insights.Count > 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // superseded
+        }
+        catch (Exception)
+        {
+            HasInsights = Insights.Count > 0;
+        }
+        finally
+        {
+            if (ReferenceEquals(_insightsCts, cts)) IsLoadingInsights = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RunInsight(Insight? insight)
+    {
+        if (insight is null) return;
+        switch (insight.Action)
+        {
+            case InsightAction.QuickScan: QuickScan(); break;
+            case InsightAction.DeepScan: DeepScan(); break;
+            case InsightAction.OpenSmartClean: Navigate(PageKey.SmartClean); break;
+            case InsightAction.OpenLargeFiles: Navigate(PageKey.LargeFiles); break;
+            case InsightAction.OpenDuplicates: Navigate(PageKey.Duplicates); break;
+            case InsightAction.OpenApps: Navigate(PageKey.Apps); break;
+            case InsightAction.OpenOptimize: Navigate(PageKey.Optimize); break;
+            case InsightAction.OpenSafety: Navigate(PageKey.Safety); break;
+            case InsightAction.OpenSettings: Navigate(PageKey.Settings); break;
+            case InsightAction.OpenFolder when !string.IsNullOrEmpty(insight.Target): _system.OpenInExplorer(insight.Target); break;
+        }
+    }
+
+    [RelayCommand]
+    private void DismissInsight(Insight? insight)
+    {
+        if (insight is null) return;
+        Insights.Remove(insight);
+        HasInsights = Insights.Count > 0;
     }
 
     private void LoadHistory()
@@ -162,12 +272,14 @@ public sealed partial class DashboardViewModel : ObservableObject, IPageViewMode
             Breakdown.Add(new BreakdownItem(c.Category.Name, c.TotalBytes, c.TotalBytes / (double)total, c.Category.Icon));
         HasBreakdown = Breakdown.Count > 0;
         Refresh();
+        _ = LoadInsightsAsync();
     }
 
     public void Receive(CleanCompletedMessage message)
     {
         Refresh();
         LoadHistory();
+        _ = LoadInsightsAsync();
     }
 
     public void Receive(ProtectionChangedMessage message) => Refresh();

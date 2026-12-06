@@ -102,12 +102,12 @@ public partial class MainWindow : Window
 
         if (_vm.Dialogs.IsOpen) return; // the dialog is modal
 
-        if (ctrl && key >= Key.D1 && key <= Key.D8)
+        if (ctrl && key >= Key.D1 && key <= Key.D9)
         {
             _vm.NavigateCommand.Execute((PageKey)(key - Key.D1));
             e.Handled = true;
         }
-        else if (ctrl && key >= Key.NumPad1 && key <= Key.NumPad8)
+        else if (ctrl && key >= Key.NumPad1 && key <= Key.NumPad9)
         {
             _vm.NavigateCommand.Execute((PageKey)(key - Key.NumPad1));
             e.Handled = true;

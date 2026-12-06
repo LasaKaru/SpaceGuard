@@ -9,6 +9,7 @@ public enum PageKey
     Duplicates,
     LargeFiles,
     SpaceMap,
+    Apps,
     Optimize,
     Safety,
     Settings,

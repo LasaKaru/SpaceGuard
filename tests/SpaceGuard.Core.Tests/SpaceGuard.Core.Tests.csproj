@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SpaceGuard.Core\SpaceGuard.Core.csproj" />
     <ProjectReference Include="..\..\src\SpaceGuard.ViewModels\SpaceGuard.ViewModels.csproj" />
+    <ProjectReference Include="..\..\src\SpaceGuard.Cli\SpaceGuard.Cli.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

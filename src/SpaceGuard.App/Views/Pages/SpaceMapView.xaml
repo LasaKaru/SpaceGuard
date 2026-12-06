@@ -124,6 +124,18 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Border CornerRadius="12" Padding="3" Margin="0,0,14,0" Background="{DynamicResource Brush.ControlFill}" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Segment}" GroupName="MapView" ToolTip="Treemap" AutomationProperties.Name="Treemap view"
+                                         IsChecked="{Binding View, Converter={StaticResource EnumToBool}, ConverterParameter=Treemap}">
+                                <TextBlock Text="&#xF0E2;" Style="{StaticResource Text.Icon}" FontSize="14" />
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Segment}" GroupName="MapView" ToolTip="List" AutomationProperties.Name="List view"
+                                         IsChecked="{Binding View, Converter={StaticResource EnumToBool}, ConverterParameter=List}">
+                                <TextBlock Text="&#xE8FD;" Style="{StaticResource Text.Icon}" FontSize="14" />
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
                     <TextBlock Text="{Binding TotalSize, Converter={StaticResource Bytes}}" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="FolderOpen" Content="Open in Explorer" Command="{Binding ShowInExplorerCommand}" />
                 </StackPanel>
@@ -131,7 +143,11 @@
 
             <Border Grid.Row="1" Style="{StaticResource Card}" Margin="36,0,36,24" Padding="8">
                 <Grid>
-                    <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding Nodes}" AutomationProperties.Name="Folder contents">
+                    <c:TreemapControl ItemsSource="{Binding Nodes}" Command="{Binding OpenCommand}" Margin="2"
+                                      AutomationProperties.Name="Folder contents treemap. Switch to list view for keyboard navigation."
+                                      Visibility="{Binding IsTreemap, Converter={StaticResource BoolToVis}}" />
+                    <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding Nodes}" AutomationProperties.Name="Folder contents"
+                             Visibility="{Binding IsList, Converter={StaticResource BoolToVis}}">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />

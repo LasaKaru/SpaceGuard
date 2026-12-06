@@ -17,6 +17,8 @@ public enum CategoryGroup
     Browsers,
     User,
     Advanced,
+    /// <summary>Caches of desktop apps (Teams, Discord, VS Code…).</summary>
+    Apps,
 }
 
 /// <summary>Static description of a scan category.</summary>

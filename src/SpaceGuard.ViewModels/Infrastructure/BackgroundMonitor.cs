@@ -1,4 +1,5 @@
 using SpaceGuard.Core.Services.Drives;
+using SpaceGuard.Core.Services.Insights;
 using SpaceGuard.Core.Services.Logging;
 using SpaceGuard.Core.Services.Scheduling;
 using SpaceGuard.Core.Services.Settings;
@@ -19,13 +20,15 @@ public sealed class BackgroundMonitor : IDisposable
     private readonly IDriveService _drives;
     private readonly INotificationService _notifications;
     private readonly ILogService _log;
+    private readonly ISpaceTrendService _trend;
     private CancellationTokenSource? _cts;
     private DateTime _lastLowSpaceWarning = DateTime.MinValue;
     private bool _running;
 
     public BackgroundMonitor(ISettingsService settings, IScheduleService schedule, IScheduledCleanupRunner runner, IDriveService drives,
-        INotificationService notifications, ILogService log)
+        INotificationService notifications, ILogService log, ISpaceTrendService trend)
     {
+        _trend = trend;
         _settings = settings;
         _schedule = schedule;
         _runner = runner;
@@ -60,6 +63,7 @@ public sealed class BackgroundMonitor : IDisposable
         try
         {
             CheckLowSpace();
+            _trend.Record(_drives.GetDrives(), DateTime.Now);
             var s = _settings.Current;
             // When the Windows task is registered it launches us with --scheduled; don't double-run.
             if (!_running && !s.Schedule.UseTaskScheduler && _schedule.IsDue(s.Schedule, DateTime.Now))

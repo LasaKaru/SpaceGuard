@@ -1,3 +1,4 @@
+using SpaceGuard.Core.Services.Duplicates;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -55,10 +56,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     private readonly IMessenger _messenger;
     private bool _loading;
 
+    private readonly IFileHashCache _hashCache;
+
     public SettingsViewModel(ISettingsService settings, IThemeService theme, IScheduleService schedule, IAutoStartService autoStart,
         IDriveService drives, IScanService scan, IDialogService dialogs, IFilePickerService files, IToastService toasts,
-        ISystemActionService system, ILogService log, IMessenger messenger)
+        ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache)
     {
+        _hashCache = hashCache;
         _settings = settings;
         _themeService = theme;
         _schedule = schedule;
@@ -198,7 +202,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
         }
 
         BrowserToggles.Clear();
-        foreach (var c in _scan.Categories.Where(c => c.Group == CategoryGroup.Browsers))
+        foreach (var c in _scan.Categories.Where(c => c.Group is CategoryGroup.Browsers or CategoryGroup.Apps))
             BrowserToggles.Add(new CategoryToggleViewModel(c, !s.DisabledCategories.Contains(c.Id), OnBrowserToggled));
         _loading = false;
     }
@@ -394,4 +398,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
 
     [RelayCommand]
     private void OpenDataFolder() => _system.OpenInExplorer(_settings.DataFolder);
+
+    [RelayCommand]
+    private void ClearHashCache()
+    {
+        var count = _hashCache.Count;
+        _hashCache.Clear();
+        _toasts.Show(count == 0 ? "The duplicate cache was already empty." : $"Cleared {count:N0} remembered file hashes.", NotificationKind.Info);
+    }
 }

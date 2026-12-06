@@ -133,6 +133,130 @@
                 </UniformGrid>
             </Grid>
 
+            <!-- Trend + suggestions -->
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="1.35*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Free space trend -->
+                <Border Style="{StaticResource Card}" c:Animations.FadeIn="True">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Free space trend" Style="{StaticResource Text.Subtitle}" />
+                            <TextBlock Text="LAST 30 DAYS" Style="{StaticResource Text.Label}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid Height="84" Margin="0,14,0,10">
+                            <c:Sparkline Values="{Binding TrendValues}" StrokeThickness="2.5">
+                                <c:Sparkline.Style>
+                                    <Style TargetType="c:Sparkline">
+                                        <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding TrendIsWarning}" Value="True">
+                                                <Setter Property="Stroke" Value="{DynamicResource Brush.Warning}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </c:Sparkline.Style>
+                            </c:Sparkline>
+                            <Border Style="{StaticResource Skeleton}" Height="6" VerticalAlignment="Center" Opacity="0.6"
+                                    Visibility="{Binding TrendValues.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Margin="0,0,8,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                                        <Setter Property="Text" Value="&#xE9D9;" />
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding TrendIsWarning}" Value="True">
+                                                <Setter Property="Text" Value="&#xE7BA;" />
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding TrendText}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding TrendDetail}" Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Smart suggestions -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" c:Animations.FadeIn="True">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Suggestions" Style="{StaticResource Text.Subtitle}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <c:ProgressRing Width="16" Height="16" Thickness="2" IsIndeterminate="True" Value="30" Margin="0,0,8,0"
+                                                TrackBrush="{DynamicResource Brush.Track}" IndicatorBrush="{DynamicResource Brush.Accent}"
+                                                Visibility="{Binding IsLoadingInsights, Converter={StaticResource BoolToVis}}" />
+                                <Button Style="{StaticResource Button.Icon}" Width="28" Height="28" c:Ui.Icon="Refresh" Margin="0,-6,-6,0"
+                                        Command="{Binding LoadInsightsCommand}" ToolTip="Check again" AutomationProperties.Name="Refresh suggestions" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,6" Visibility="{Binding HasInsights, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="13" Foreground="{DynamicResource Brush.Success}" />
+                            <TextBlock Text="All good. Nothing needs your attention right now." Style="{StaticResource Text.Secondary}" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Insights}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid x:Name="InsightRow" Margin="0,0,0,12" c:Animations.FadeIn="True" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="10" VerticalAlignment="Top">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="{DynamicResource Brush.AccentSubtle}" />
+                                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.AccentText}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Warning">
+                                                            <Setter Property="Background" Value="{DynamicResource Brush.WarningSubtle}" />
+                                                            <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Warning}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Severity}" Value="Info">
+                                                            <Setter Property="Background" Value="{DynamicResource Brush.ControlFill}" />
+                                                            <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding Icon, Converter={StaticResource IconConverter}}" Style="{StaticResource Text.Icon}" FontSize="14" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Style="{StaticResource Button.Link}" Content="{Binding ActionText}" VerticalAlignment="Top" Margin="0,-4,0,0"
+                                                Command="{Binding DataContext.RunInsightCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Visibility="{Binding ActionText, Converter={StaticResource NullToVis}}" />
+                                        <Button x:Name="Dismiss" Grid.Column="3" Style="{StaticResource Button.Icon}" Width="26" Height="26" c:Ui.Icon="Close" VerticalAlignment="Top"
+                                                Opacity="0" ToolTip="Dismiss" AutomationProperties.Name="Dismiss suggestion"
+                                                Command="{Binding DataContext.DismissInsightCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <Trigger SourceName="InsightRow" Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Dismiss" Property="Opacity" Value="1" />
+                                        </Trigger>
+                                        <Trigger SourceName="Dismiss" Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Dismiss" Property="Opacity" Value="1" />
+                                        </Trigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
             <!-- Drives -->
             <TextBlock Text="Drives" Style="{StaticResource Text.Subtitle}" Margin="0,30,0,12" />
             <ItemsControl ItemsSource="{Binding Drives}" Focusable="False">

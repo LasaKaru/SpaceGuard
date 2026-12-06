@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.8.34330.188
@@ -14,6 +14,8 @@ EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpaceGuard.ViewModels", "src\SpaceGuard.ViewModels\SpaceGuard.ViewModels.csproj", "{A1B2C3D4-0001-4A5B-8C9D-000000000003}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpaceGuard.Core.Tests", "tests\SpaceGuard.Core.Tests\SpaceGuard.Core.Tests.csproj", "{A1B2C3D4-0001-4A5B-8C9D-000000000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpaceGuard.Cli", "src\SpaceGuard.Cli\SpaceGuard.Cli.csproj", "{8A802606-C000-4ACE-872B-765ED9C7C277}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -37,11 +39,16 @@ Global
 		{A1B2C3D4-0001-4A5B-8C9D-000000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A1B2C3D4-0001-4A5B-8C9D-000000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A1B2C3D4-0001-4A5B-8C9D-000000000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A802606-C000-4ACE-872B-765ED9C7C277}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A802606-C000-4ACE-872B-765ED9C7C277}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A802606-C000-4ACE-872B-765ED9C7C277}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A802606-C000-4ACE-872B-765ED9C7C277}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A1B2C3D4-0001-4A5B-8C9D-000000000001} = {5D5C2E3A-6B1F-4C55-9E36-2B6C9E0B1A01}
 		{A1B2C3D4-0001-4A5B-8C9D-000000000002} = {5D5C2E3A-6B1F-4C55-9E36-2B6C9E0B1A01}
 		{A1B2C3D4-0001-4A5B-8C9D-000000000003} = {5D5C2E3A-6B1F-4C55-9E36-2B6C9E0B1A01}
 		{A1B2C3D4-0001-4A5B-8C9D-000000000004} = {5D5C2E3A-6B1F-4C55-9E36-2B6C9E0B1A02}
+		{8A802606-C000-4ACE-872B-765ED9C7C277} = {5D5C2E3A-6B1F-4C55-9E36-2B6C9E0B1A01}
 	EndGlobalSection
 EndGlobal

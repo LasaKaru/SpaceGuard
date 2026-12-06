@@ -293,6 +293,8 @@
                         <Button c:Ui.Icon="Import" Content="Import settings" Margin="0,0,10,10" Command="{Binding ImportCommand}" />
                         <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Log" Content="Open logs" Margin="0,0,10,10" Command="{Binding OpenLogsCommand}" />
                         <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Folder" Content="Open data folder" Margin="0,0,10,10" Command="{Binding OpenDataFolderCommand}" />
+                        <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Delete" Content="Clear duplicate cache" Margin="0,0,10,10" Command="{Binding ClearHashCacheCommand}"
+                                ToolTip="SpaceGuard remembers file hashes so repeat duplicate scans are faster. Changed files are always re-checked." />
                         <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Restore" Content="Reset to defaults" Margin="0,0,10,10" Foreground="{DynamicResource Brush.Danger}"
                                 Command="{Binding ResetCommand}" />
                     </WrapPanel>

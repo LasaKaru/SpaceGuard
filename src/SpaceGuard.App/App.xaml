@@ -18,6 +18,7 @@
             <DataTemplate DataType="{x:Type vmp:DuplicatesViewModel}"><pages:DuplicatesView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmp:LargeFilesViewModel}"><pages:LargeFilesView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmp:SpaceMapViewModel}"><pages:SpaceMapView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:AppsViewModel}"><pages:AppsView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmp:OptimizeViewModel}"><pages:OptimizeView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmp:SafetyViewModel}"><pages:SafetyView /></DataTemplate>
             <DataTemplate DataType="{x:Type vmp:SettingsViewModel}"><pages:SettingsView /></DataTemplate>

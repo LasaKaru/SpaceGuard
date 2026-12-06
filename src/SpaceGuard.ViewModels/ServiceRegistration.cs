@@ -24,6 +24,7 @@ public static class ServiceRegistration
         services.AddSingleton<DuplicatesViewModel>();
         services.AddSingleton<LargeFilesViewModel>();
         services.AddSingleton<SpaceMapViewModel>();
+        services.AddSingleton<AppsViewModel>();
         services.AddSingleton<OptimizeViewModel>();
         services.AddSingleton<SafetyViewModel>();
         services.AddSingleton<SettingsViewModel>();

@@ -19,7 +19,8 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
   |---|---|
   | System | User temp, Windows temp, thumbnail cache, Prefetch, Windows Update leftovers, Delivery Optimization, Windows.old, chkdsk fragments, driver store leftovers |
   | Logs & dumps | Log files, crash dumps & WER reports |
-  | Browsers | Edge, Chrome, Brave, Firefox caches (each can be switched off; cookies, history and passwords are never touched) |
+  | Browsers | Edge, Chrome, Brave, Firefox, Vivaldi, Opera caches (each can be switched off; cookies, history and passwords are never touched) |
+  | App caches | Microsoft Teams, Discord, Slack, VS Code, Spotify, Steam, WhatsApp. Only their cache folders, never chats, settings or downloads |
   | Apps | GPU shader caches, residual folders of uninstalled apps |
   | Other | Recycle Bin, empty folders |
   | Advanced | Hibernation file (safely disabled via `powercfg`), old System Restore points (with strong warning) |
@@ -33,13 +34,20 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 - Image previews, filters (type, minimum size, hidden files), search, auto-select strategies (keep newest / oldest / shortest path).
 - Always keeps at least one copy per group. Selected copies can be **moved to a review folder** instead of deleted.
 - OneDrive/cloud placeholders are skipped so nothing gets downloaded.
+- **Hash cache.** Hashes are remembered by path, size and modification time, so repeat scans skip unchanged files. Changed files are always re-hashed. It can be cleared in Settings.
 
 ### Large Files
 - Top-N biggest files with size, age and type filters, size bars, sortable virtualized grid.
 - Open location, copy path, **add folder to protected**, delete with confirmation (Recycle Bin by default).
 
 ### Space Map
-- "What's taking space?": drill into any drive or folder with proportional bars, breadcrumbs and Backspace to go up.
+- "What's taking space?": drill into any drive or folder with breadcrumbs and Backspace to go up.
+- **Treemap view** (squarified layout, click to drill in, hover for details) or a **list view** with proportional bars (keyboard and screen-reader friendly).
+
+### Installed Apps
+- Every installed program (per machine, per user, 32- and 64-bit) with size, publisher, version and install date. Hidden components and Windows updates are filtered out.
+- Search, sort by size, name, install date or publisher, and measure the install folder of apps that don't report a size.
+- **Uninstall** starts the app's own uninstaller after a confirmation. SpaceGuard never deletes program files itself. Afterwards, Smart Clean can find leftovers.
 
 ### Optimize
 - **Startup manager** using the same reversible *StartupApproved* flags as Task Manager, with impact estimates.
@@ -54,6 +62,8 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 
 ### Everywhere
 - Dashboard with free space, last scan, protection status, history and a "what's taking space" breakdown.
+- **Free-space trend and forecast.** One reading per drive per day is kept, and a linear fit estimates when the drive will be full.
+- **Smart suggestions** on the dashboard: a large Recycle Bin, Windows.old, a big hibernation file, old Downloads, many startup apps, a scan that is overdue, no schedule set… Each has a one-click action and can be dismissed.
 - System tray icon whose ring shows how full the system drive is, with a quick scan menu and low-space warnings.
 - Scheduled cleaning (daily/weekly/monthly): *scan & notify* or *clean safe categories*, in-app or via Windows Task Scheduler.
 - Dark / Light / System theme with smooth colour transitions, accent colour picker, animation intensity (Full / Reduced / Off).
@@ -63,8 +73,8 @@ and developer folders (`node_modules`, `.git`, `.nuget`, `bin`/`obj`, SDK caches
 
 | Keys | Action |
 |---|---|
-| `Ctrl+1` … `Ctrl+7` | Dashboard, Smart Clean, Duplicates, Large Files, Space Map, Optimize, Safety Center |
-| `Ctrl+8` | Settings |
+| `Ctrl+1` … `Ctrl+8` | Dashboard, Smart Clean, Duplicates, Large Files, Space Map, Installed Apps, Optimize, Safety Center |
+| `Ctrl+9` | Settings |
 | `F5` | Refresh the current page |
 | `Ctrl+F` | Focus the page's search box |
 | `Esc` | Close the open dialog |
@@ -91,7 +101,8 @@ SpaceGuard.sln
 │  ├─ SpaceGuard.Core         Engine: scanning providers, cleaning, protection, duplicates, large files,
 │  │                          analyzer, startup/services, scheduling, settings, reports (no UI)
 │  ├─ SpaceGuard.ViewModels   MVVM layer (CommunityToolkit.Mvvm): pages, dialogs, toasts, messaging (no WPF)
-│  └─ SpaceGuard.App          WPF shell: custom Fluent styles, views, animations, tray icon, theme service
+│  ├─ SpaceGuard.App          WPF shell: custom Fluent styles, views, animations, tray icon, theme service
+│  └─ SpaceGuard.Cli          `spaceguard` command line built on the same engine
 └─ tests/
    └─ SpaceGuard.Core.Tests   xUnit tests for the engine, parsers, protection, view models and DI composition
 ```
@@ -136,16 +147,37 @@ Command-line switches used by the app itself:
 | `--minimized` | Start in the tray (used by "Start with Windows") |
 | `--scheduled` | Headless scheduled run (used by the Windows Task Scheduler task), then exit |
 
+### Command line
+
+`spaceguard.exe` shares settings, protection rules and history with the app:
+
+```bash
+dotnet run --project src/SpaceGuard.Cli -- scan --deep
+```
+
+| Command | What it does |
+|---|---|
+| `drives` | Drive usage overview |
+| `categories` | Cleanup categories and their risk level |
+| `scan [--deep] [-d C:] [--category id,...] [--report file.html]` | Read-only scan |
+| `clean [-d C:] [--dry-run] [--yes]` | Cleans **Safe categories only**, after showing the plan and asking. `--yes` is required when input is redirected. Dry-run mode and the password lock apply |
+| `large [-p folder] [--min 500MB] [--older-than 365] [-n 20]` | Largest files |
+| `duplicates [-p folder] [--min 1MB]` | Exact duplicates (read-only) |
+| `apps`, `insights`, `history` | Installed programs, suggestions, past cleanups |
+| `protect check <path>` / `protect list` | Is a path protected? (exit code 0 = protected) |
+
+Every command accepts `--json`. Exit codes: 0 success, 1 failure, 2 usage error, 130 cancelled.
+
 Some categories (Windows Update, system logs, driver store, hibernation, restore points, services) need administrator rights. SpaceGuard runs as a standard user and offers **Run as administrator** when needed.
 
-> **Note on this version:** `SpaceGuard.Core`, `SpaceGuard.ViewModels` and the test project were built and tested (81 passing tests) on Linux with `EnableWindowsTargeting`. The WPF project (`SpaceGuard.App`) could not be compiled in that environment because it lacks the Windows Desktop SDK. Build it on Windows with the command above. Please report any XAML build errors.
+> **Note on this version:** `SpaceGuard.Core`, `SpaceGuard.ViewModels`, `SpaceGuard.Cli` and the test project were built and tested (151 passing tests) on Linux with `EnableWindowsTargeting`. The WPF project (`SpaceGuard.App`) could not be compiled in that environment because it lacks the Windows Desktop SDK. Build it on Windows with the command above. Please report any XAML build errors.
 
 ---
 
 ## Roadmap
 
-- **v1.1:** Sinhala localization, more browsers (Opera, Vivaldi), per-app cache cleaners (Teams, Discord, Spotify), treemap view in Space Map, toast notifications via the Windows App SDK.
-- **Later:** CLI (`spaceguard scan --quick`), plugin API for community scan providers, MSIX packaging and winget, signed releases with auto-update.
+- **Next:** Sinhala localization, toast notifications via the Windows App SDK, per-app leftover cleanup after uninstall.
+- **Later:** plugin API for community scan providers, MSIX packaging and winget, signed releases with auto-update.
 
 ## Free vs Pro (planned)
 

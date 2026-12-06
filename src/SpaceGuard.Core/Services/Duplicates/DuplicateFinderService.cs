@@ -24,15 +24,48 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
 
     private readonly IProtectionService _protection;
     private readonly ILogService _log;
+    private readonly IFileHashCache? _cache;
 
-    public DuplicateFinderService(IProtectionService protection, ILogService log)
+    public DuplicateFinderService(IProtectionService protection, ILogService log, IFileHashCache? cache = null)
     {
         _protection = protection;
         _log = log;
+        _cache = cache;
     }
 
     public Task<IReadOnlyList<DuplicateGroup>> FindAsync(DuplicateScanOptions options, IProgress<DuplicateScanProgress>? progress, CancellationToken ct) =>
-        Task.Run(() => FindCore(options, progress, ct), ct);
+        Task.Run(() =>
+        {
+            try
+            {
+                return FindCore(options, progress, ct);
+            }
+            finally
+            {
+                // Keep what was hashed, even after a cancelled scan.
+                _cache?.Save();
+            }
+        }, ct);
+
+    private ulong? CachedQuickHash(FileEntry file)
+    {
+        if (_cache is not null && _cache.TryGetQuick(file.Path, file.Length, file.LastWriteTimeUtc, out var cached)) return cached;
+        var h = QuickHash(file.Path, file.Length);
+        if (h is not null) _cache?.SetQuick(file.Path, file.Length, file.LastWriteTimeUtc, h.Value);
+        return h;
+    }
+
+    private UInt128? CachedFullHash(FileEntry file, CancellationToken ct, Action<int> onRead)
+    {
+        if (_cache is not null && _cache.TryGetFull(file.Path, file.Length, file.LastWriteTimeUtc, out var cached))
+        {
+            onRead((int)Math.Min(int.MaxValue, file.Length));
+            return cached;
+        }
+        var h = FullHash(file.Path, ct, onRead);
+        if (h is not null) _cache?.SetFull(file.Path, file.Length, file.LastWriteTimeUtc, h.Value);
+        return h;
+    }
 
     private IReadOnlyList<DuplicateGroup> FindCore(DuplicateScanOptions options, IProgress<DuplicateScanProgress>? progress, CancellationToken ct)
     {
@@ -74,7 +107,7 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
         var quick = new ConcurrentDictionary<(long, ulong), ConcurrentBag<FileEntry>>();
         Parallel.ForEach(candidates, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, file =>
         {
-            var h = QuickHash(file.Path, file.Length);
+            var h = CachedQuickHash(file);
             var done = Interlocked.Increment(ref hashed);
             if (throttle.ShouldReport())
                 progress?.Report(new DuplicateScanProgress(DuplicateScanPhase.QuickHashing, done * 40d / Math.Max(1, candidates.Count), seen, candidates.Count, done, file.Path));
@@ -92,7 +125,7 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
         var full = new ConcurrentDictionary<(long, UInt128), ConcurrentBag<FileEntry>>();
         Parallel.ForEach(fullCandidates, new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = ct }, file =>
         {
-            var h = FullHash(file.Path, ct, read =>
+            var h = CachedFullHash(file, ct, read =>
             {
                 var b = Interlocked.Add(ref hashedBytes, read);
                 if (throttle.ShouldReport())
