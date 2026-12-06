@@ -347,6 +347,11 @@
                         </StackPanel>
                     </Grid>
 
+                    <!-- Updates & tour -->
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Play" Content="Replay welcome tour" Command="{Binding ReplayTourCommand}" />
+                    </WrapPanel>
+
                     <!-- Support / hire -->
                     <Grid Margin="0,20,0,0">
                         <Grid.ColumnDefinitions>

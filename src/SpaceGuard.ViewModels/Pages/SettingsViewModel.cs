@@ -61,12 +61,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     private readonly IClipboardService _clipboard;
 
     private readonly INotificationService _notifications;
+    private readonly IWelcomeTour _welcomeTour;
 
     public SettingsViewModel(ISettingsService settings, IThemeService theme, IScheduleService schedule, IAutoStartService autoStart,
         IDriveService drives, IScanService scan, IDialogService dialogs, IFilePickerService files, IToastService toasts,
         ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache, IClipboardService clipboard,
-        INotificationService notifications)
+        INotificationService notifications, IWelcomeTour welcomeTour)
     {
+        _welcomeTour = welcomeTour;
         _notifications = notifications;
         _hashCache = hashCache;
         _clipboard = clipboard;
@@ -262,6 +264,13 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     partial void OnShowTrayIconChanged(bool value) => Save(s => s.ShowTrayIcon = value);
     partial void OnNotifyOnCleanChanged(bool value) => Save(s => s.Notifications.OnCleanComplete = value);
     partial void OnUseWindowsNotificationsChanged(bool value) => Save(s => s.Notifications.UseWindowsNotifications = value);
+
+    [RelayCommand]
+    private async Task ReplayTourAsync()
+    {
+        await _welcomeTour.ShowAsync();
+        Load();
+    }
 
     [RelayCommand]
     private void TestNotification() =>

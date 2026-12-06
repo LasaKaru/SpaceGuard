@@ -19,12 +19,15 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     private readonly IAppShell _shell;
     private readonly IMessenger _messenger;
     private readonly ISystemActionService _system;
+    private readonly IWelcomeTour _welcomeTour;
 
     public MainViewModel(
         DashboardViewModel dashboard, SmartCleanViewModel smartClean, DuplicatesViewModel duplicates, LargeFilesViewModel largeFiles,
         SpaceMapViewModel spaceMap, AppsViewModel apps, OptimizeViewModel optimize, SafetyViewModel safety, SettingsViewModel settings,
-        DialogHostViewModel dialogs, ToastService toasts, IAppShell shell, IMessenger messenger, ISystemActionService system)
+        DialogHostViewModel dialogs, ToastService toasts, IAppShell shell, IMessenger messenger, ISystemActionService system,
+        IWelcomeTour welcomeTour)
     {
+        _welcomeTour = welcomeTour;
         _system = system;
         Dialogs = dialogs;
         Toasts = toasts;
@@ -107,6 +110,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
 
     [RelayCommand]
     private void OpenSettings() => Navigate(PageKey.Settings);
+
+    /// <summary>Called once the main window is first on screen.</summary>
+    public Task ShowWelcomeIfNeededAsync() => _welcomeTour.ShowIfNeededAsync();
 
     [RelayCommand]
     private Task RefreshCurrent() => CurrentPage is IRefreshable r ? r.RefreshAsync() : Task.CompletedTask;

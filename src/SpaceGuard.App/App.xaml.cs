@@ -85,6 +85,12 @@ public partial class App : Application
 
         _window = new MainWindow(_services.GetRequiredService<MainViewModel>(), theme);
         _window.Closing += OnMainWindowClosing;
+        // First time the window is on screen (now, or later from the tray): offer the welcome tour.
+        _window.ContentRendered += async (_, _) =>
+        {
+            try { await _services.GetRequiredService<MainViewModel>().ShowWelcomeIfNeededAsync(); }
+            catch (Exception ex) { _services.GetRequiredService<ILogService>().Error("Welcome tour failed.", ex); }
+        };
         MainWindow = _window;
 
         // Started with Windows: stay quietly in the tray when possible.

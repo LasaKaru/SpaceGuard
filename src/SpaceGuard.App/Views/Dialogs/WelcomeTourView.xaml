@@ -1,0 +1,106 @@
+<UserControl x:Class="SpaceGuard.App.Views.Dialogs.WelcomeTourView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SpaceGuard.App.Controls">
+    <Grid Width="598" MinHeight="470">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Hero band -->
+        <Border CornerRadius="17,17,0,0" Padding="28,24,28,20" Background="{DynamicResource Brush.AccentSubtle}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <c:BrandMark Width="56" Height="56" RingBrush="{DynamicResource Brush.Accent}" IsAnimated="True" c:Animations.Float="True" />
+                <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center" DataContext="{Binding Current}" c:Animations.FadeIn="True">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Subtitle}" FontSize="22" />
+                    <TextBlock Text="{Binding Body}" Style="{StaticResource Text.Secondary}" TextWrapping="Wrap" Margin="0,4,0,0" MaxWidth="360" HorizontalAlignment="Left" />
+                </StackPanel>
+                <Button Grid.Column="2" Style="{StaticResource Button.Ghost}" Content="Skip tour" Command="{Binding SkipCommand}" VerticalAlignment="Top"
+                        Visibility="{Binding IsLast, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+            </Grid>
+        </Border>
+
+        <!-- Body -->
+        <Grid Grid.Row="1" Margin="28,22,28,8">
+            <!-- Highlights for the info steps -->
+            <ItemsControl ItemsSource="{Binding Current.Highlights}" Focusable="False"
+                          Visibility="{Binding IsSetupStep, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,10" c:Animations.FadeIn="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource Brush.SuccessSubtle}" VerticalAlignment="Top">
+                                    <TextBlock Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="12" Foreground="{DynamicResource Brush.Success}" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" Margin="12,3,0,0" FontSize="13.5" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Quick settings on the last step -->
+            <StackPanel Visibility="{Binding IsSetupStep, Converter={StaticResource BoolToVis}}" c:Animations.FadeIn="True">
+                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Start SpaceGuard with Windows (quietly, in the tray)" IsChecked="{Binding StartWithWindows}" Margin="0,0,0,14" />
+                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Warn me when the system drive is running low" IsChecked="{Binding LowSpaceWarning}" Margin="0,0,0,14" />
+                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Use Windows notifications" IsChecked="{Binding WindowsNotifications}" Margin="0,0,0,14" />
+                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Check for updates automatically" IsChecked="{Binding CheckForUpdates}" Margin="0,0,0,14" />
+                <Border Style="{StaticResource Divider}" Margin="0,2,0,14" />
+                <CheckBox Content="Run a Quick Safe Scan now (it only looks; nothing is removed)" IsChecked="{Binding RunQuickScan}" />
+                <TextBlock Text="{Binding ProductBy}" Style="{StaticResource Text.Caption}" Margin="0,18,0,0" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Footer: dots + navigation -->
+        <Grid Grid.Row="2" Margin="28,8,28,24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding Steps}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.GoToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Title}" ToolTip="{Binding Title}" Cursor="Hand" Margin="0,0,6,0" Focusable="False">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Dot" Width="8" Height="8" CornerRadius="4" Background="{DynamicResource Brush.Track}" />
+                                        <ControlTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                <Setter TargetName="Dot" Property="Width" Value="22" />
+                                                <Setter TargetName="Dot" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Text.Caption}" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Content="Back" Command="{Binding BackCommand}" MinWidth="90"
+                        Visibility="{Binding IsFirst, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                <Button Style="{StaticResource Button.Primary}" Content="{Binding NextText}" Command="{Binding NextCommand}" IsDefault="True" MinWidth="140" Margin="10,0,0,0" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

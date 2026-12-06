@@ -77,6 +77,15 @@ public sealed class NotificationSettings
     public bool UseWindowsNotifications { get; set; } = true;
 }
 
+public sealed class UpdateSettings
+{
+    /// <summary>Look for a newer release on GitHub about once a day.</summary>
+    public bool AutoCheck { get; set; } = true;
+    public DateTime? LastCheck { get; set; }
+    /// <summary>A version the user chose to skip; no reminders until a newer one appears.</summary>
+    public string? SkippedVersion { get; set; }
+}
+
 public sealed class AppSettings
 {
     public int SchemaVersion { get; set; } = 1;
@@ -113,12 +122,15 @@ public sealed class AppSettings
     public bool ShowTrayIcon { get; set; } = true;
     public ScheduleSettings Schedule { get; set; } = new();
     public NotificationSettings Notifications { get; set; } = new();
+    public UpdateSettings Updates { get; set; } = new();
 
     // State
     public DateTime? LastScan { get; set; }
     public long LastScanReclaimableBytes { get; set; }
     public Dictionary<string, string> ServiceBackups { get; set; } = new();
     public bool FirstRunCompleted { get; set; }
+    /// <summary>The welcome tour version last shown (0 = never).</summary>
+    public int WelcomeTourVersion { get; set; }
 
     [JsonIgnore]
     public bool HasPassword => PasswordLockEnabled && !string.IsNullOrEmpty(PasswordHash);

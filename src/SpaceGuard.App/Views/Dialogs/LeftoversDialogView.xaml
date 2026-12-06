@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:SpaceGuard.App.Controls">
-    <DockPanel Margin="28,26,28,24" MaxWidth="620">
+    <DockPanel Margin="28,26,28,24">
         <!-- Header -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
             <Border Style="{StaticResource IconTile}">

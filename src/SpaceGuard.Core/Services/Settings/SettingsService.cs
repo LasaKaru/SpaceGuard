@@ -77,6 +77,7 @@ public sealed class JsonSettingsService : ISettingsService
         s.DisabledCategories ??= new();
         s.Schedule ??= new();
         s.Notifications ??= new();
+        s.Updates ??= new();
         s.ServiceBackups ??= new();
 
         // Merge new built-in defaults without resurrecting ones the user deleted on purpose.
