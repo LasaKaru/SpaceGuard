@@ -32,7 +32,7 @@ jobs:
         run: dotnet restore SpaceGuard.sln
 
       - name: Build (Release)
-        run: dotnet build SpaceGuard.sln -c Release --no-restore
+        run: dotnet build SpaceGuard.sln -c Release --no-restore -p:TreatWarningsAsErrors=true
 
       - name: Test
         run: dotnet test tests/SpaceGuard.Core.Tests -c Release --no-build --logger "trx;LogFileName=results.trx" --results-directory TestResults

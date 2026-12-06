@@ -252,7 +252,7 @@ public partial class App : Application
         {
             log.Info("Scheduled run started.");
             using var cts = new CancellationTokenSource(TimeSpan.FromHours(1));
-            await _services.GetRequiredService<BackgroundMonitor>().RunScheduledAsync(cts.Token);
+            await _services!.GetRequiredService<BackgroundMonitor>().RunScheduledAsync(cts.Token);
             await Task.Delay(TimeSpan.FromSeconds(8)); // give the notification balloon time to show
         }
         catch (Exception ex)
@@ -278,7 +278,7 @@ public partial class App : Application
             e.Handled = true;
             try
             {
-                _services.GetRequiredService<IToastService>().Show($"Something went wrong: {e.Exception.Message}", NotificationKind.Error);
+                _services!.GetRequiredService<IToastService>().Show($"Something went wrong: {e.Exception.Message}", NotificationKind.Error);
             }
             catch (Exception)
             {
