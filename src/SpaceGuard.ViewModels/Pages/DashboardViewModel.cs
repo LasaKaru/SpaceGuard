@@ -1,0 +1,213 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using SpaceGuard.Core.Models;
+using SpaceGuard.Core.Services.Cleaning;
+using SpaceGuard.Core.Services.Drives;
+using SpaceGuard.Core.Services.Protection;
+using SpaceGuard.Core.Services.Reports;
+using SpaceGuard.Core.Services.Settings;
+using SpaceGuard.Core.Utilities;
+using SpaceGuard.ViewModels.Abstractions;
+using SpaceGuard.ViewModels.Infrastructure;
+using SpaceGuard.ViewModels.Items;
+
+namespace SpaceGuard.ViewModels.Pages;
+
+public sealed record BreakdownItem(string Name, long Bytes, double Ratio, string Icon);
+
+public sealed partial class DashboardViewModel : ObservableObject, IPageViewModel, IRefreshable,
+    IRecipient<ScanCompletedMessage>, IRecipient<CleanCompletedMessage>, IRecipient<ProtectionChangedMessage>
+{
+    private readonly IDriveService _drives;
+    private readonly ISettingsService _settings;
+    private readonly IHistoryService _history;
+    private readonly IProtectionService _protection;
+    private readonly IReportService _reports;
+    private readonly IFilePickerService _files;
+    private readonly IToastService _toasts;
+    private readonly ISystemActionService _system;
+    private readonly IMessenger _messenger;
+    private CancellationTokenSource? _refreshLoop;
+
+    public DashboardViewModel(IDriveService drives, ISettingsService settings, IHistoryService history, IProtectionService protection,
+        IReportService reports, IFilePickerService files, IToastService toasts, ISystemActionService system, IMessenger messenger)
+    {
+        _drives = drives;
+        _settings = settings;
+        _history = history;
+        _protection = protection;
+        _reports = reports;
+        _files = files;
+        _toasts = toasts;
+        _system = system;
+        _messenger = messenger;
+        messenger.RegisterAll(this);
+        _history.Changed += (_, _) => LoadHistory();
+    }
+
+    public ObservableCollection<DriveViewModel> Drives { get; } = new();
+    public ObservableCollection<HistoryEntry> RecentHistory { get; } = new();
+    public ObservableCollection<BreakdownItem> Breakdown { get; } = new();
+
+    [ObservableProperty] private DriveViewModel? _systemDrive;
+    [ObservableProperty] private string _greeting = "Welcome";
+    [ObservableProperty] private string _healthMessage = string.Empty;
+    [ObservableProperty] private bool _isHealthWarning;
+    [ObservableProperty] private string _lastScanText = "Never";
+    [ObservableProperty] private long _reclaimableBytes;
+    [ObservableProperty] private bool _hasScanned;
+    [ObservableProperty] private int _protectedCount;
+    [ObservableProperty] private long _totalFreedBytes;
+    [ObservableProperty] private bool _hasHistory;
+    [ObservableProperty] private bool _hasBreakdown;
+    [ObservableProperty] private int _cleanCount;
+
+    public async Task OnNavigatedToAsync()
+    {
+        Refresh();
+        LoadHistory();
+        StartRefreshLoop();
+        await Task.CompletedTask;
+    }
+
+    public Task RefreshAsync()
+    {
+        Refresh();
+        return Task.CompletedTask;
+    }
+
+    private void StartRefreshLoop()
+    {
+        if (_refreshLoop is not null) return;
+        _refreshLoop = new CancellationTokenSource();
+        _ = LoopAsync(_refreshLoop.Token);
+    }
+
+    private async Task LoopAsync(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(20));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct)) Refresh();
+        }
+        catch (OperationCanceledException)
+        {
+            // stopped
+        }
+    }
+
+    [RelayCommand]
+    private void Refresh()
+    {
+        var models = _drives.GetDrives();
+        // Update in place so rings animate smoothly instead of being recreated.
+        foreach (var gone in Drives.Where(d => models.All(m => !m.RootPath.Equals(d.RootPath, StringComparison.OrdinalIgnoreCase))).ToList())
+            Drives.Remove(gone);
+        foreach (var model in models)
+        {
+            var existing = Drives.FirstOrDefault(d => d.RootPath.Equals(model.RootPath, StringComparison.OrdinalIgnoreCase));
+            if (existing is null) Drives.Add(new DriveViewModel(model));
+            else existing.Model = model;
+        }
+        SystemDrive = Drives.FirstOrDefault(d => d.IsSystemDrive) ?? Drives.FirstOrDefault();
+
+        var hour = DateTime.Now.Hour;
+        Greeting = hour < 5 ? "Working late" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+        if (SystemDrive is null)
+        {
+            HealthMessage = "No drives detected.";
+            IsHealthWarning = true;
+        }
+        else if (SystemDrive.IsCritical)
+        {
+            HealthMessage = $"{SystemDrive.Name} is almost full. Run a scan to free space safely.";
+            IsHealthWarning = true;
+        }
+        else if (SystemDrive.IsLow)
+        {
+            HealthMessage = $"{SystemDrive.Name} is getting full — a quick scan is a good idea.";
+            IsHealthWarning = true;
+        }
+        else
+        {
+            HealthMessage = $"{SystemDrive.Name} has plenty of room. Your developer folders are protected.";
+            IsHealthWarning = false;
+        }
+
+        var s = _settings.Current;
+        LastScanText = Format.Relative(s.LastScan);
+        HasScanned = s.LastScan is not null;
+        ReclaimableBytes = s.LastScanReclaimableBytes;
+        ProtectedCount = _protection.ActiveRuleCount + s.NeverClean.Count;
+    }
+
+    private void LoadHistory()
+    {
+        RecentHistory.Clear();
+        var entries = _history.Entries;
+        foreach (var e in entries.Take(6)) RecentHistory.Add(e);
+        HasHistory = RecentHistory.Count > 0;
+        TotalFreedBytes = _history.TotalFreedBytes;
+        CleanCount = entries.Count(e => !e.DryRun);
+    }
+
+    public void Receive(ScanCompletedMessage message)
+    {
+        Breakdown.Clear();
+        var total = Math.Max(1, message.Result.TotalBytes);
+        foreach (var c in message.Result.Categories.Where(c => c.TotalBytes > 0).Take(6))
+            Breakdown.Add(new BreakdownItem(c.Category.Name, c.TotalBytes, c.TotalBytes / (double)total, c.Category.Icon));
+        HasBreakdown = Breakdown.Count > 0;
+        Refresh();
+    }
+
+    public void Receive(CleanCompletedMessage message)
+    {
+        Refresh();
+        LoadHistory();
+    }
+
+    public void Receive(ProtectionChangedMessage message) => Refresh();
+
+    [RelayCommand]
+    private void QuickScan()
+    {
+        _messenger.Send(new NavigateMessage(PageKey.SmartClean));
+        _messenger.Send(new StartScanMessage(ScanMode.Quick));
+    }
+
+    [RelayCommand]
+    private void DeepScan()
+    {
+        _messenger.Send(new NavigateMessage(PageKey.SmartClean));
+        _messenger.Send(new StartScanMessage(ScanMode.Deep));
+    }
+
+    [RelayCommand]
+    private void Navigate(PageKey page) => _messenger.Send(new NavigateMessage(page));
+
+    [RelayCommand]
+    private void OpenDrive(DriveViewModel? drive)
+    {
+        if (drive is not null) _system.OpenInExplorer(drive.RootPath);
+    }
+
+    [RelayCommand]
+    private void ExportHistory()
+    {
+        var path = _files.SaveFile("Export cleaning history", "CSV spreadsheet (*.csv)|*.csv", $"SpaceGuard history {DateTime.Now:yyyy-MM-dd}.csv");
+        if (path is null) return;
+        try
+        {
+            _reports.ExportHistory(_history.Entries, path);
+            _toasts.Show("History exported.", NotificationKind.Success);
+        }
+        catch (Exception ex)
+        {
+            _toasts.Show($"Couldn't export: {ex.Message}", NotificationKind.Error);
+        }
+    }
+}
