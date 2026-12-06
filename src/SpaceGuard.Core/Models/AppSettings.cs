@@ -73,6 +73,8 @@ public sealed class NotificationSettings
     public bool LowSpaceWarning { get; set; } = true;
     /// <summary>Warn when the system drive drops below this percentage free.</summary>
     public int LowSpaceThresholdPercent { get; set; } = 10;
+    /// <summary>Windows 11-style toast notifications with action buttons; off = classic tray balloons.</summary>
+    public bool UseWindowsNotifications { get; set; } = true;
 }
 
 public sealed class AppSettings

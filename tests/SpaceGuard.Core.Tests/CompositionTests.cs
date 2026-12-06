@@ -26,7 +26,7 @@ public class CompositionTests
 
     private sealed class StubNotifications : INotificationService
     {
-        public void Notify(string title, string message, NotificationKind kind = NotificationKind.Info) { }
+        public void Notify(string title, string message, NotificationKind kind = NotificationKind.Info, NotificationButton? button = null) { }
     }
 
     private sealed class StubShell : IAppShell

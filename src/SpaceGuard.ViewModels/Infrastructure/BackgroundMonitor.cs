@@ -87,7 +87,8 @@ public sealed class BackgroundMonitor : IDisposable
                 if (summary.Cleaned)
                     _notifications.Notify("Scheduled clean finished", $"{ByteSize.Format(summary.FreedBytes)} freed safely.", NotificationKind.Success);
                 else if (summary.ReclaimableBytes > 50 * ByteSize.MB)
-                    _notifications.Notify("Space can be freed", $"{ByteSize.Format(summary.ReclaimableBytes)} of safe-to-remove files found. Open SpaceGuard to review.");
+                    _notifications.Notify("Space can be freed", $"{ByteSize.Format(summary.ReclaimableBytes)} of safe-to-remove files found. Open SpaceGuard to review.",
+                        NotificationKind.Info, new NotificationButton("Review", NotificationActions.SmartClean));
             }
         }
         finally
@@ -103,7 +104,8 @@ public sealed class BackgroundMonitor : IDisposable
         var system = _drives.GetSystemDrive();
         if (system is null || system.FreePercent >= n.LowSpaceThresholdPercent) return;
         _lastLowSpaceWarning = DateTime.Now;
-        _notifications.Notify($"{system.Name} is running low", $"Only {ByteSize.Format(system.FreeBytes)} free. Run a Quick Safe Scan to reclaim space.", NotificationKind.Warning);
+        _notifications.Notify($"{system.Name} is running low", $"Only {ByteSize.Format(system.FreeBytes)} free. Run a Quick Safe Scan to reclaim space.", NotificationKind.Warning,
+            new NotificationButton("Quick scan", NotificationActions.QuickScan));
     }
 
     public void Dispose()

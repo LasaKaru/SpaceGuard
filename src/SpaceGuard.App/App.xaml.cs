@@ -60,6 +60,9 @@ public partial class App : Application
 
         _tray = _services.GetRequiredService<TrayIconService>();
         _tray.Initialize();
+        var toasts = _services.GetRequiredService<ToastNotificationService>();
+        toasts.ActionInvoked += (_, action) => OnNotificationAction(action);
+        toasts.Initialize();
 
         if (scheduled)
         {
@@ -101,7 +104,8 @@ public partial class App : Application
         services.AddSingleton<ThemeService>();
         services.AddSingleton<IThemeService>(sp => sp.GetRequiredService<ThemeService>());
         services.AddSingleton<TrayIconService>();
-        services.AddSingleton<INotificationService>(sp => sp.GetRequiredService<TrayIconService>());
+        services.AddSingleton<ToastNotificationService>();
+        services.AddSingleton<INotificationService>(sp => sp.GetRequiredService<ToastNotificationService>());
         services.AddSingleton<IFilePickerService, FilePickerService>();
         services.AddSingleton<IClipboardService, ClipboardService>();
         services.AddSingleton<IAppShell, AppShell>();
@@ -146,6 +150,31 @@ public partial class App : Application
         return true;
     }
 
+    // ------------------------------------------------------------------ notifications
+
+    /// <summary>A Windows notification (or one of its buttons) was clicked.</summary>
+    private void OnNotificationAction(string action)
+    {
+        if (_services is null || _exiting) return;
+        ShowMainWindow();
+        var main = _services.GetRequiredService<MainViewModel>();
+        switch (action)
+        {
+            case NotificationActions.QuickScan:
+                main.QuickScanCommand.Execute(null);
+                break;
+            case NotificationActions.SmartClean:
+                _services.GetRequiredService<IMessenger>().Send(new NavigateMessage(PageKey.SmartClean));
+                break;
+            case NotificationActions.Settings:
+                main.OpenSettingsCommand.Execute(null);
+                break;
+            case NotificationActions.Update:
+                main.OpenAboutCommand.Execute(null);
+                break;
+        }
+    }
+
     // ------------------------------------------------------------------ window lifetime
 
     public void ShowMainWindow()
@@ -170,7 +199,8 @@ public partial class App : Application
             if (!_trayHintShown)
             {
                 _trayHintShown = true;
-                _tray.Notify("SpaceGuard is still running", "It keeps an eye on free space from the tray. Right-click the icon to exit.");
+                _services.GetRequiredService<INotificationService>()
+                    .Notify("SpaceGuard is still running", "It keeps an eye on free space from the tray. Right-click the icon to exit.");
             }
             return;
         }

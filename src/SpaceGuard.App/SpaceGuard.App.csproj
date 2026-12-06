@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Windows 10 SDK projections are needed for Windows 11-style toast notifications. -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
     <UseWPF>true</UseWPF>
     <!-- Only for the tray NotifyIcon. -->
     <UseWindowsForms>true</UseWindowsForms>
@@ -18,6 +19,7 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SpaceGuard.Core\SpaceGuard.Core.csproj" />
@@ -28,5 +30,9 @@
     <Resource Include="Assets\SpaceGuard.png" />
     <Resource Include="Assets\HelaO2-logo.png" />
     <Resource Include="Assets\HelaO2-logo-light.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Logo shown on Windows notifications (needs a real file path). -->
+    <Content Include="Assets\SpaceGuard.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

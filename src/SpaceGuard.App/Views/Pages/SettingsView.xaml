@@ -281,6 +281,11 @@
                         <TextBox Width="70" Margin="10,0" Text="{Binding LowSpaceThreshold, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Low space threshold percent" />
                         <TextBlock Text="% free" Style="{StaticResource Text.Secondary}" VerticalAlignment="Center" />
                     </StackPanel>
+                    <Border Style="{StaticResource Divider}" Margin="0,16" />
+                    <CheckBox Style="{StaticResource ToggleSwitch}" Content="Use Windows notifications" IsChecked="{Binding UseWindowsNotifications}" Margin="0,0,0,4" />
+                    <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,0"
+                               Text="Modern notifications with buttons like &quot;Quick scan&quot;, kept in the Windows notification center. Turn off to use classic tray balloons." />
+                    <Button Style="{StaticResource Button.Link}" c:Ui.Icon="Play" Content="Send a test notification" Command="{Binding TestNotificationCommand}" Margin="-8,6,0,0" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
 

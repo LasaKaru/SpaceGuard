@@ -60,10 +60,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     private readonly IFileHashCache _hashCache;
     private readonly IClipboardService _clipboard;
 
+    private readonly INotificationService _notifications;
+
     public SettingsViewModel(ISettingsService settings, IThemeService theme, IScheduleService schedule, IAutoStartService autoStart,
         IDriveService drives, IScanService scan, IDialogService dialogs, IFilePickerService files, IToastService toasts,
-        ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache, IClipboardService clipboard)
+        ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache, IClipboardService clipboard,
+        INotificationService notifications)
     {
+        _notifications = notifications;
         _hashCache = hashCache;
         _clipboard = clipboard;
         _settings = settings;
@@ -147,6 +151,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     [ObservableProperty] private bool _showTrayIcon;
 
     [ObservableProperty] private bool _notifyOnClean;
+    [ObservableProperty] private bool _useWindowsNotifications;
     [ObservableProperty] private bool _notifyOnSchedule;
     [ObservableProperty] private bool _lowSpaceWarning;
     [ObservableProperty] private int _lowSpaceThreshold;
@@ -182,6 +187,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
         MinimizeToTray = s.MinimizeToTray;
         ShowTrayIcon = s.ShowTrayIcon;
         NotifyOnClean = s.Notifications.OnCleanComplete;
+        UseWindowsNotifications = s.Notifications.UseWindowsNotifications;
         NotifyOnSchedule = s.Notifications.OnScheduledScan;
         LowSpaceWarning = s.Notifications.LowSpaceWarning;
         LowSpaceThreshold = s.Notifications.LowSpaceThresholdPercent;
@@ -255,6 +261,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     partial void OnMinimizeToTrayChanged(bool value) => Save(s => s.MinimizeToTray = value);
     partial void OnShowTrayIconChanged(bool value) => Save(s => s.ShowTrayIcon = value);
     partial void OnNotifyOnCleanChanged(bool value) => Save(s => s.Notifications.OnCleanComplete = value);
+    partial void OnUseWindowsNotificationsChanged(bool value) => Save(s => s.Notifications.UseWindowsNotifications = value);
+
+    [RelayCommand]
+    private void TestNotification() =>
+        _notifications.Notify("SpaceGuard notifications are on", "This is how SpaceGuard lets you know about low space and finished cleanups.",
+            NotificationKind.Success, new NotificationButton("Quick scan", NotificationActions.QuickScan));
     partial void OnNotifyOnScheduleChanged(bool value) => Save(s => s.Notifications.OnScheduledScan = value);
     partial void OnLowSpaceWarningChanged(bool value) => Save(s => s.Notifications.LowSpaceWarning = value);
     partial void OnLowSpaceThresholdChanged(int value) => Save(s => s.Notifications.LowSpaceThresholdPercent = Math.Clamp(value, 1, 50));

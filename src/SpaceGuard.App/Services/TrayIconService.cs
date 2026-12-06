@@ -110,7 +110,8 @@ public sealed class TrayIconService : INotificationService, IDisposable
         old?.Dispose();
     }
 
-    public void Notify(string title, string message, NotificationKind kind = NotificationKind.Info)
+    /// <summary>Classic balloon (the fallback when Windows toasts are off or unavailable). Buttons aren't supported here.</summary>
+    public void Notify(string title, string message, NotificationKind kind = NotificationKind.Info, NotificationButton? button = null)
     {
         _dispatcher.BeginInvoke(new Action(() =>
         {

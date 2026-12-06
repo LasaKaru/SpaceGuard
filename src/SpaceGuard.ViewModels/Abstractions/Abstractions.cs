@@ -24,10 +24,23 @@ public enum NotificationKind
     Error,
 }
 
-/// <summary>System notifications (tray balloons) for when the window is hidden.</summary>
+/// <summary>What a notification button (or a click on the notification) does.</summary>
+public static class NotificationActions
+{
+    public const string Open = "open";
+    public const string QuickScan = "quickscan";
+    public const string SmartClean = "smartclean";
+    public const string Settings = "settings";
+    public const string Update = "update";
+}
+
+/// <summary>An action button on a Windows notification, e.g. "Quick scan".</summary>
+public sealed record NotificationButton(string Text, string Action);
+
+/// <summary>System notifications: Windows toasts, or tray balloons where toasts aren't available.</summary>
 public interface INotificationService
 {
-    void Notify(string title, string message, NotificationKind kind = NotificationKind.Info);
+    void Notify(string title, string message, NotificationKind kind = NotificationKind.Info, NotificationButton? button = null);
 }
 
 /// <summary>Application-level operations owned by the shell.</summary>
