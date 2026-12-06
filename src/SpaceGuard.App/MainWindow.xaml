@@ -101,6 +101,20 @@
                     </StackPanel>
                 </Button>
 
+                <!-- New version badge -->
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource Button.Ghost}" Margin="0,10,0,0" Padding="10,8" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left" Command="{Binding OpenAboutCommand}" Cursor="Hand" Background="{DynamicResource Brush.SuccessSubtle}"
+                        Visibility="{Binding Updates.ShowBadge, Converter={StaticResource BoolToVis}}" c:Animations.FadeIn="True"
+                        ToolTip="A newer SpaceGuard is available on GitHub" AutomationProperties.Name="Update available">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Source=Update, Converter={StaticResource IconConverter}}" Style="{StaticResource Text.Icon}" FontSize="14"
+                                   Foreground="{DynamicResource Brush.Success}" c:Animations.Pulse="True" />
+                        <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="12.5">
+                            <Run Text="Update available" /><Run Text=" · " Foreground="{DynamicResource Brush.TextTertiary}" /><Run Text="{Binding Updates.LatestVersion, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Button>
+
                 <!-- Quick action card -->
                 <Border DockPanel.Dock="Bottom" Margin="0,12,0,0" Padding="14" CornerRadius="14" Background="{DynamicResource Brush.AccentSubtle}">
                     <StackPanel>

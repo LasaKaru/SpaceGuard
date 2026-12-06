@@ -348,9 +348,52 @@
                     </Grid>
 
                     <!-- Updates & tour -->
-                    <WrapPanel Margin="0,16,0,0">
-                        <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Play" Content="Replay welcome tour" Command="{Binding ReplayTourCommand}" />
-                    </WrapPanel>
+                    <Border Style="{StaticResource Card}" Padding="16" Margin="0,18,0,0" Background="{DynamicResource Brush.ControlFill}" DataContext="{Binding Updates}">
+                        <StackPanel>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <c:ProgressRing Width="18" Height="18" Thickness="2.5" IsIndeterminate="True" Value="30" Margin="0,0,10,0"
+                                                    TrackBrush="{DynamicResource Brush.Track}" IndicatorBrush="{DynamicResource Brush.Accent}"
+                                                    Visibility="{Binding IsChecking, Converter={StaticResource BoolToVis}}" />
+                                    <Button c:Ui.Icon="Refresh" Content="Check for updates" Command="{Binding CheckNowCommand}" />
+                                </StackPanel>
+                                <Border Style="{StaticResource IconTile}" Width="36" Height="36">
+                                    <TextBlock Text="{Binding Source=Update, Converter={StaticResource IconConverter}}" Style="{StaticResource Text.Icon}" FontSize="16" Foreground="{DynamicResource Brush.AccentText}" />
+                                </Border>
+                                <StackPanel Margin="12,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Updates" FontWeight="SemiBold" FontSize="14" />
+                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- New version -->
+                            <Border CornerRadius="12" Padding="14,12" Margin="0,14,0,0" Background="{DynamicResource Brush.SuccessSubtle}" c:Animations.FadeIn="True"
+                                    Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" FontSize="14">
+                                        <Run Text="{Binding LatestTitle, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding PublishedText}" Style="{StaticResource Text.Caption}" Visibility="{Binding PublishedText, Converter={StaticResource NullToVis}}" />
+                                    <ScrollViewer MaxHeight="160" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto" Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding LatestNotes}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource Brush.TextSecondary}" />
+                                    </ScrollViewer>
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Style="{StaticResource Button.Primary}" c:Ui.Icon="Export" Content="{Binding DownloadText}" Command="{Binding DownloadCommand}" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Document" Content="Release notes" Command="{Binding OpenReleasePageCommand}" Margin="0,0,8,0" />
+                                        <Button Style="{StaticResource Button.Ghost}" Content="Skip this version" Command="{Binding SkipVersionCommand}" />
+                                    </WrapPanel>
+                                    <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                                               Text="Downloads come straight from the official GitHub release. Close SpaceGuard before running the installer." />
+                                </StackPanel>
+                            </Border>
+
+                            <DockPanel Margin="0,12,0,0">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" c:Ui.Icon="Play" Content="Replay welcome tour"
+                                        Command="{Binding DataContext.ReplayTourCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" Content="Check for updates automatically (about once a day)" IsChecked="{Binding AutoCheck}" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
 
                     <!-- Support / hire -->
                     <Grid Margin="0,20,0,0">

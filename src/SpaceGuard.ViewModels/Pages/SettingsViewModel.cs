@@ -63,11 +63,15 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     private readonly INotificationService _notifications;
     private readonly IWelcomeTour _welcomeTour;
 
+    /// <summary>About › Updates.</summary>
+    public UpdatesViewModel Updates { get; }
+
     public SettingsViewModel(ISettingsService settings, IThemeService theme, IScheduleService schedule, IAutoStartService autoStart,
         IDriveService drives, IScanService scan, IDialogService dialogs, IFilePickerService files, IToastService toasts,
         ISystemActionService system, ILogService log, IMessenger messenger, IFileHashCache hashCache, IClipboardService clipboard,
-        INotificationService notifications, IWelcomeTour welcomeTour)
+        INotificationService notifications, IWelcomeTour welcomeTour, UpdatesViewModel updates)
     {
+        Updates = updates;
         _welcomeTour = welcomeTour;
         _notifications = notifications;
         _hashCache = hashCache;

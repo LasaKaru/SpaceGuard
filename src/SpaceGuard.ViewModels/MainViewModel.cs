@@ -25,8 +25,9 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
         DashboardViewModel dashboard, SmartCleanViewModel smartClean, DuplicatesViewModel duplicates, LargeFilesViewModel largeFiles,
         SpaceMapViewModel spaceMap, AppsViewModel apps, OptimizeViewModel optimize, SafetyViewModel safety, SettingsViewModel settings,
         DialogHostViewModel dialogs, ToastService toasts, IAppShell shell, IMessenger messenger, ISystemActionService system,
-        IWelcomeTour welcomeTour)
+        IWelcomeTour welcomeTour, UpdatesViewModel updates)
     {
+        Updates = updates;
         _welcomeTour = welcomeTour;
         _system = system;
         Dialogs = dialogs;
@@ -72,6 +73,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
     /// <summary>Pages plus Settings, for a single sidebar list (Settings is docked at the bottom).</summary>
     public IReadOnlyList<NavItemViewModel> AllNavItems { get; }
     public DialogHostViewModel Dialogs { get; }
+    public UpdatesViewModel Updates { get; }
     public ToastService Toasts { get; }
     public SmartCleanViewModel SmartClean { get; }
     public bool IsElevated => _shell.IsElevated;

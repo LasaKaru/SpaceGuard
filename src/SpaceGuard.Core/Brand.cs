@@ -9,6 +9,11 @@ public static class Brand
     public const string SupportEmail = "support@helao2.com";
     public const string ProductBy = "A product by HelaO2";
 
+    /// <summary>GitHub repository whose Releases are checked for updates.</summary>
+    public const string GitHubRepository = "LasaKaru/SpaceGuard";
+    public const string ReleasesPage = "https://github.com/" + GitHubRepository + "/releases";
+    public const string LatestReleaseApi = "https://api.github.com/repos/" + GitHubRepository + "/releases/latest";
+
     /// <summary>A mailto: link with an encoded subject and body.</summary>
     public static string Mailto(string subject, string? body = null)
     {

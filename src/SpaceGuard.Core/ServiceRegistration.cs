@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SpaceGuard.Core.Services.Analyzer;
 using SpaceGuard.Core.Services.Apps;
 using SpaceGuard.Core.Services.RegistryCleaning;
+using SpaceGuard.Core.Services.Updates;
 using SpaceGuard.Core.Services.Cleaning;
 using SpaceGuard.Core.Services.Drives;
 using SpaceGuard.Core.Services.Duplicates;
@@ -54,6 +55,7 @@ public static class ServiceRegistration
         services.AddSingleton<IInstalledAppsService, InstalledAppsService>();
         services.AddSingleton<IRegistryCleanerService, RegistryCleanerService>();
         services.AddSingleton<IAppLeftoverService, AppLeftoverService>();
+        services.AddSingleton<IUpdateService, UpdateService>();
         return services;
     }
 }

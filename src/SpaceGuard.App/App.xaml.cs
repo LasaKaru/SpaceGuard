@@ -98,6 +98,7 @@ public partial class App : Application
         else _window.Show();
 
         _services.GetRequiredService<BackgroundMonitor>().Start();
+        _services.GetRequiredService<UpdatesViewModel>().StartAutomaticChecks();
         _services.GetRequiredService<ILogService>().Info($"SpaceGuard started (elevated: {SpaceGuard.Core.Utilities.ElevationHelper.IsElevated}).");
     }
 

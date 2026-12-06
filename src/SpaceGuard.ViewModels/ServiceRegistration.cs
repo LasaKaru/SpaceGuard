@@ -18,6 +18,7 @@ public static class ServiceRegistration
         services.AddSingleton<IToastService>(sp => sp.GetRequiredService<ToastService>());
         services.AddSingleton<ICleaningGuard, CleaningGuard>();
         services.AddSingleton<IWelcomeTour, WelcomeTour>();
+        services.AddSingleton<UpdatesViewModel>();
         services.AddSingleton<BackgroundMonitor>();
 
         services.AddSingleton<DashboardViewModel>();
