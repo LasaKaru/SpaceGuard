@@ -219,6 +219,7 @@ public sealed partial class CategoryOptionViewModel : ObservableObject
         CategoryGroup.Browsers => "Browsers",
         CategoryGroup.User => "Your files",
         CategoryGroup.Apps => "App caches",
+        CategoryGroup.Privacy => "Privacy",
         _ => "Advanced",
     };
 

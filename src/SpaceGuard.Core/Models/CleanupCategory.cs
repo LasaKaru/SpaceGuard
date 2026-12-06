@@ -19,6 +19,8 @@ public enum CategoryGroup
     Advanced,
     /// <summary>Caches of desktop apps (Teams, Discord, VS Code…).</summary>
     Apps,
+    /// <summary>Opt-in browser traces: history, cookies, sessions.</summary>
+    Privacy,
 }
 
 /// <summary>Static description of a scan category.</summary>

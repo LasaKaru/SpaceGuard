@@ -18,6 +18,7 @@ public static class ProviderCatalog
         yield return new ChkdskFragmentsProvider();
         foreach (var browser in BrowserCacheProvider.CreateAll()) yield return browser;
         foreach (var app in AppCacheProvider.CreateAll()) yield return app;
+        foreach (var trace in BrowserTracesProvider.CreateAll()) yield return trace;
         yield return new ResidualFilesProvider();
         yield return new EmptyFoldersProvider();
         yield return new OldWindowsProvider();

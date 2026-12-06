@@ -357,6 +357,8 @@ public sealed partial class SmartCleanViewModel : ObservableObject, IPageViewMod
             warnings.Add("Some selected categories need administrator rights. Items SpaceGuard can't access will be skipped.");
         if (groups.Any(g => g.Key.Info.Group == CategoryGroup.Browsers))
             warnings.Add("Close your browsers first for the best result — cache files in use are skipped.");
+        if (groups.Any(g => g.Key.Info.Group == CategoryGroup.Privacy))
+            warnings.Add("Browser traces are removed for good. Saved passwords, bookmarks and autofill are never touched.");
 
         var total = selected.Sum(x => x.Item.Size);
         var request = new ConfirmationRequest

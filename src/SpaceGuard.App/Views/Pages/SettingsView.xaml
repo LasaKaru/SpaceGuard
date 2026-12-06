@@ -170,8 +170,8 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <TextBlock Text="BROWSER CACHES" Style="{StaticResource Text.Label}" Margin="0,0,0,8" />
-                    <TextBlock Text="Clearing a browser cache never signs you out or removes history, passwords or cookies." Style="{StaticResource Text.Caption}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                    <TextBlock Text="BROWSERS, APPS &amp; PRIVACY" Style="{StaticResource Text.Label}" Margin="0,0,0,8" />
+                    <TextBlock Text="Clearing a cache never signs you out or removes history, passwords or cookies. Privacy items (history, cookies, sessions) are opt-in and never pre-selected; passwords, bookmarks and autofill are never touched." Style="{StaticResource Text.Caption}" Margin="0,0,0,10" TextWrapping="Wrap" />
                     <ItemsControl ItemsSource="{Binding BrowserToggles}" Focusable="False">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

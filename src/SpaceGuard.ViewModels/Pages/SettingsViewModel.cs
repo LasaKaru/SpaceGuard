@@ -205,7 +205,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
         }
 
         BrowserToggles.Clear();
-        foreach (var c in _scan.Categories.Where(c => c.Group is CategoryGroup.Browsers or CategoryGroup.Apps))
+        foreach (var c in _scan.Categories.Where(c => c.Group is CategoryGroup.Browsers or CategoryGroup.Apps or CategoryGroup.Privacy))
             BrowserToggles.Add(new CategoryToggleViewModel(c, !s.DisabledCategories.Contains(c.Id), OnBrowserToggled));
         _loading = false;
     }
