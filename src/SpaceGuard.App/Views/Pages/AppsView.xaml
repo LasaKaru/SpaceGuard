@@ -45,12 +45,16 @@
                         <Run Text="{Binding TotalCount, Mode=OneWay, StringFormat={}{0:N0} apps}" />
                     </TextBlock>
                 </StackPanel>
-                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBox Width="280" Margin="0,0,10,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" c:Ui.Icon="Search" c:Ui.IsSearchBox="True"
+                <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MaxWidth="340" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox MinWidth="150" Margin="0,0,10,0" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" c:Ui.Icon="Search" c:Ui.IsSearchBox="True"
                              c:Ui.Placeholder="Search apps or publishers (Ctrl+F)" AutomationProperties.Name="Search apps" />
-                    <ComboBox Width="190" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                    <ComboBox Grid.Column="1" Width="160" ItemsSource="{Binding SortOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
                               SelectedValue="{Binding Sort}" AutomationProperties.Name="Sort apps" />
-                </WrapPanel>
+                </Grid>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <Button c:Ui.Icon="Chart" Command="{Binding MeasureSizesCommand}" ToolTip="Measure the install folders of apps that didn't report a size"
                             Visibility="{Binding IsMeasuring, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">

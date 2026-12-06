@@ -17,7 +17,7 @@ public sealed class IconConverter : IValueConverter
     public static readonly IReadOnlyDictionary<string, string> Glyphs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         ["Home"] = "",
-        ["Sparkle"] = "✦",
+        ["Sparkle"] = "\uE735",
         ["Copy"] = "",
         ["LargeFile"] = "",
         ["Chart"] = "",

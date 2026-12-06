@@ -74,9 +74,13 @@ public partial class MainWindow : Window
                 scale.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.94, 1, d) { EasingFunction = ease });
                 scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.94, 1, d) { EasingFunction = ease });
             }
-            // Move focus into the dialog once its template is realised.
+            // Move focus into the dialog once its template is realised, unless the dialog
+            // already focused something itself (e.g. the tour focuses its main button).
             Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
-                DialogContent.MoveFocus(new TraversalRequest(FocusNavigationDirection.First))));
+            {
+                if (!DialogContent.IsKeyboardFocusWithin)
+                    DialogContent.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+            }));
         }
         else
         {

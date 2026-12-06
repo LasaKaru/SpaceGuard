@@ -51,7 +51,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid Width="178" Height="178">
+                        <Grid Width="156" Height="156">
                             <c:ProgressRing Value="{Binding SystemDrive.UsedPercent}" Thickness="14"
                                             TrackBrush="{DynamicResource Brush.Track}"
                                             IndicatorBrush="{Binding SystemDrive.UsedPercent, Converter={StaticResource UsageBrush}}" />
@@ -61,10 +61,13 @@
                                 <TextBlock Text="used" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
-                        <StackPanel Grid.Column="1" Margin="30,0,0,0" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Margin="24,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding SystemDrive.Title, FallbackValue='System drive'}" Style="{StaticResource Text.Label}" />
-                            <c:AnimatedNumberText Value="{Binding SystemDrive.FreeBytes}" Display="Bytes" Suffix=" free" Margin="0,6,0,0"
-                                                  FontFamily="{StaticResource Font.Display}" FontSize="32" FontWeight="SemiBold" />
+                            <!-- Shrinks (never grows) so "123.4 GB free" always fits a narrow window. -->
+                            <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,6,0,0">
+                                <c:AnimatedNumberText Value="{Binding SystemDrive.FreeBytes}" Display="Bytes" Suffix=" free"
+                                                      FontFamily="{StaticResource Font.Display}" FontSize="32" FontWeight="SemiBold" />
+                            </Viewbox>
                             <TextBlock Text="{Binding SystemDrive.UsageText}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,18" />
                             <WrapPanel>
                                 <Button Style="{StaticResource Button.Primary}" c:Ui.Icon="Sparkle" Content="Quick Safe Scan" Margin="0,0,10,10"

@@ -103,18 +103,12 @@
                                 <TextBlock Text="Slower, and the space is only freed when the bin is emptied." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
                             </StackPanel>
                         </CheckBox>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="Leave recent temp files alone" />
-                                <TextBlock Text="Files younger than this may still be in use." Style="{StaticResource Text.Caption}" />
-                            </StackPanel>
-                            <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TempAgeOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                        <StackPanel>
+                            <TextBlock Text="Leave recent temp files alone" />
+                            <TextBlock Text="Files younger than this may still be in use." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            <ComboBox Width="200" HorizontalAlignment="Left" Margin="0,8,0,0" ItemsSource="{Binding TempAgeOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
                                       SelectedValue="{Binding MinTempFileAgeHours}" AutomationProperties.Name="Minimum temp file age" />
-                        </Grid>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
@@ -188,12 +182,16 @@
             <Border Style="{StaticResource Card}" Margin="0,18,0,0" c:Animations.FadeIn="True">
                 <StackPanel>
                     <Grid Margin="0,0,0,10">
-                        <StackPanel>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Protected folders" Style="{StaticResource Text.Subtitle}" />
                             <TextBlock Text="Everything inside these folders is never touched: Downloads, OneDrive, package caches, SDKs and credentials by default."
                                        Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                             <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Restore" Content="Restore defaults" Command="{Binding RestoreDefaultsCommand}" />
                             <Button c:Ui.Icon="Add" Content="Add folder" Margin="6,0,0,0" Command="{Binding AddFolderCommand}" />
                         </StackPanel>
@@ -207,12 +205,16 @@
             <Border Style="{StaticResource Card}" Margin="0,18,0,0" c:Animations.FadeIn="True">
                 <StackPanel>
                     <Grid Margin="0,0,0,10">
-                        <StackPanel>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Developer folders &amp; file patterns" Style="{StaticResource Text.Subtitle}" />
                             <TextBlock Text="Any folder with these names (node_modules, .git, bin, obj, .vs…) and any file matching these patterns, anywhere on any drive."
                                        Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                             <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Add" Content="Folder name" Command="{Binding AddFolderNameCommand}" />
                             <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Add" Content="File pattern" Command="{Binding AddFilePatternCommand}" />
                         </StackPanel>
@@ -226,11 +228,15 @@
             <Border Style="{StaticResource Card}" Margin="0,18,0,0" c:Animations.FadeIn="True">
                 <StackPanel>
                     <Grid Margin="0,0,0,10">
-                        <StackPanel>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="Never-clean list" Style="{StaticResource Text.Subtitle}" />
                             <TextBlock Text="Specific files and folders you've excluded, for example from a scan result." Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
                         </StackPanel>
-                        <Button c:Ui.Icon="Add" Content="Add" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding AddNeverCleanCommand}" />
+                        <Button Grid.Column="1" c:Ui.Icon="Add" Content="Add" VerticalAlignment="Top" Command="{Binding AddNeverCleanCommand}" />
                     </Grid>
                     <TextBlock Text="Nothing here yet. Right-click any scan result and choose 'Never clean this'." Style="{StaticResource Text.Caption}" Margin="0,6"
                                Visibility="{Binding NeverClean.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />

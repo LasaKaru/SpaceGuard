@@ -60,6 +60,7 @@ function Assert-Alive([string]$where) {
     if ($proc.HasExited) { Show-Log; throw "SpaceGuard crashed $where (code $($proc.ExitCode))." }
 }
 
+Start-Sleep -Seconds 4   # let the first-run tour finish animating in
 Save-Shot "00-welcome-tour"
 Send "{ENTER}"          # "Show me around"
 Save-Shot "00b-welcome-tour-step2"
