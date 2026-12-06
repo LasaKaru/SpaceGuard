@@ -70,6 +70,8 @@ public sealed class CliArgs
                     value = args[++i];
                 else
                 {
+                    // Remember the name so unknown options are still reported as unknown.
+                    result._options.TryAdd(name, new List<string>());
                     result.Errors.Add($"Option --{name} needs a value.");
                     continue;
                 }
@@ -87,9 +89,9 @@ public sealed class CliArgs
 
     public bool Has(string name) => _options.ContainsKey(name);
 
-    public bool Flag(string name) => _options.TryGetValue(name, out var v) && !string.Equals(v[^1], "false", StringComparison.OrdinalIgnoreCase);
+    public bool Flag(string name) => _options.TryGetValue(name, out var v) && v.Count > 0 && !string.Equals(v[^1], "false", StringComparison.OrdinalIgnoreCase);
 
-    public string? Get(string name) => _options.TryGetValue(name, out var v) ? v[^1] : null;
+    public string? Get(string name) => _options.TryGetValue(name, out var v) && v.Count > 0 ? v[^1] : null;
 
     /// <summary>All values of a repeatable option; comma-separated values are split too.</summary>
     public IReadOnlyList<string> GetAll(string name) =>

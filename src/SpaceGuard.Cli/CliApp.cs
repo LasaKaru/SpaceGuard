@@ -57,6 +57,7 @@ public sealed class CliApp
         try
         {
             args = CliArgs.Parse(argv);
+            ValidateOptions(args);
             if (args.Errors.Count > 0) throw new CliUsageException(args.Errors[0]);
 
             if (args.Flag("version") || args.Command == "version")
@@ -69,8 +70,6 @@ public sealed class CliApp
                 Out.Write(HelpText(args.Command == "help" ? args.Positionals.FirstOrDefault() : args.Command));
                 return args.Command is null && !args.Flag("help") ? Usage : Ok;
             }
-
-            ValidateOptions(args);
 
             return args.Command switch
             {

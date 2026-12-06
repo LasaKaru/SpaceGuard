@@ -152,11 +152,20 @@ public class CliAppTests
     [InlineData("scan", "--bogus")]
     [InlineData("large", "--min", "lots")]
     [InlineData("protect")]
+    [InlineData("scan", "--report")]
     public async Task Usage_errors_return_2(params string[] args)
     {
         var h = Create();
         Assert.Equal(CliApp.Usage, await h.App.RunAsync(args));
         Assert.StartsWith("error:", h.Err.ToString());
+    }
+
+    [Fact]
+    public async Task Unknown_option_without_value_is_reported_as_unknown()
+    {
+        var h = Create();
+        Assert.Equal(CliApp.Usage, await h.App.RunAsync(new[] { "scan", "--bogus" }));
+        Assert.Contains("doesn't accept --bogus", h.Err.ToString());
     }
 
     [Fact]
