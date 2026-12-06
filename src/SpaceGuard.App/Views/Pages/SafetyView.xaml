@@ -1,0 +1,258 @@
+<UserControl x:Class="SpaceGuard.App.Views.Pages.SafetyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SpaceGuard.App.Controls"
+             x:Name="Root">
+    <UserControl.Resources>
+        <!-- One protection rule row (used by both rule lists) -->
+        <DataTemplate x:Key="RuleRow">
+            <Grid x:Name="Row" Margin="0,2" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="36" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,6">
+                    <TextBlock Text="{Binding DisplayValue}" FontSize="13.5" FontWeight="Medium" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" />
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding Description, Converter={StaticResource NullToVis}}" />
+                </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource Badge}" Padding="8,2" Margin="10,0" Background="{DynamicResource Brush.ControlFill}">
+                    <TextBlock Text="{Binding TypeText}" FontSize="10.5" Foreground="{DynamicResource Brush.TextSecondary}" />
+                </Border>
+                <CheckBox Grid.Column="2" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding Value}" ToolTip="Rule enabled" />
+                <Button Grid.Column="3" x:Name="RemoveBtn" Style="{StaticResource Button.Icon}" Width="30" Height="30" c:Ui.Icon="Delete" Opacity="0"
+                        ToolTip="Remove rule" AutomationProperties.Name="Remove rule"
+                        Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="RemoveBtn" Property="Opacity" Value="1" />
+                </Trigger>
+                <Trigger SourceName="RemoveBtn" Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="RemoveBtn" Property="Opacity" Value="1" />
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="36,4,36,32" MaxWidth="1200">
+            <!-- Header -->
+            <Grid Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Safety Center" Style="{StaticResource Text.Title}" />
+                    <TextBlock Text="SpaceGuard checks these rules on every file, during the scan and again right before removal. System folders are always off-limits."
+                               Style="{StaticResource Text.Secondary}" FontSize="14" Margin="0,6,0,0" MaxWidth="820" HorizontalAlignment="Left" />
+                </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource Badge}" Padding="14,7" VerticalAlignment="Top" Background="{DynamicResource Brush.SuccessSubtle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEA18;" Style="{StaticResource Text.Icon}" FontSize="13" Foreground="{DynamicResource Brush.Success}" />
+                        <TextBlock Margin="8,0,0,0" Foreground="{DynamicResource Brush.Success}" FontSize="12.5">
+                            <Run Text="{Binding ActiveRuleCount, Mode=OneWay}" /><Run Text=" rules active" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Safety switches -->
+                <Border Style="{StaticResource Card}" c:Animations.FadeIn="True">
+                    <StackPanel>
+                        <TextBlock Text="How cleaning behaves" Style="{StaticResource Text.Subtitle}" Margin="0,0,0,14" />
+
+                        <Grid Margin="0,0,0,14" Opacity="0.75">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Always confirm before removing" />
+                                <TextBlock Text="You'll always see a preview with the exact size. This can't be turned off." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="&#xE72E;" Style="{StaticResource Text.Icon}" Foreground="{DynamicResource Brush.TextTertiary}" Margin="12,0,10,0" />
+                        </Grid>
+
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding DryRunMode}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Dry-run mode" />
+                                <TextBlock Text="Simulate every clean. Nothing is deleted; you get the full report." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding UseRecycleBinForUserFiles}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Recycle Bin for your files" />
+                                <TextBlock Text="Large files and duplicates go to the Recycle Bin so you can restore them." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding UseRecycleBinForSystemCleanup}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Recycle Bin for junk files too" />
+                                <TextBlock Text="Slower, and the space is only freed when the bin is emptied." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </CheckBox>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Leave recent temp files alone" />
+                                <TextBlock Text="Files younger than this may still be in use." Style="{StaticResource Text.Caption}" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" Width="170" ItemsSource="{Binding TempAgeOptions}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                      SelectedValue="{Binding MinTempFileAgeHours}" AutomationProperties.Name="Minimum temp file age" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2">
+                    <!-- Password lock -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,18" c:Animations.FadeIn="True">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Password lock" Style="{StaticResource Text.Subtitle}" />
+                                <Border Style="{StaticResource Badge}" HorizontalAlignment="Right" Background="{DynamicResource Brush.SuccessSubtle}"
+                                        Visibility="{Binding HasPassword, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="On" Foreground="{DynamicResource Brush.Success}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="Ask for a password before any clean or delete, useful on shared PCs." Style="{StaticResource Text.Secondary}" Margin="0,6,0,14" />
+                            <StackPanel Orientation="Horizontal">
+                                <Button c:Ui.Icon="Lock" Command="{Binding SetPasswordCommand}">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+                                            <Setter Property="Content" Value="Set password" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasPassword}" Value="True">
+                                                    <Setter Property="Content" Value="Change password" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+                                <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Unlock" Content="Remove" Margin="8,0,0,0" Command="{Binding RemovePasswordCommand}"
+                                        Visibility="{Binding HasPassword, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Path tester -->
+                    <Border Style="{StaticResource Card}" c:Animations.FadeIn="True">
+                        <StackPanel>
+                            <TextBlock Text="Is this path protected?" Style="{StaticResource Text.Subtitle}" />
+                            <TextBlock Text="Check any file or folder against your rules." Style="{StaticResource Text.Secondary}" Margin="0,6,0,12" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding TestPath, UpdateSourceTrigger=PropertyChanged}" c:Ui.Placeholder="C:\Users\you\source\app\node_modules"
+                                         AutomationProperties.Name="Path to test" />
+                                <Button Grid.Column="1" Style="{StaticResource Button.Icon}" c:Ui.Icon="Folder" Margin="6,0" Command="{Binding BrowseTestPathCommand}"
+                                        ToolTip="Browse" AutomationProperties.Name="Browse" />
+                                <Button Grid.Column="2" Content="Test" Command="{Binding RunTestCommand}" IsDefault="False" />
+                            </Grid>
+                            <Border CornerRadius="10" Padding="12,9" Margin="0,12,0,0" Visibility="{Binding TestResult, Converter={StaticResource NullToVis}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.WarningSubtle}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding TestIsProtected}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource Brush.SuccessSubtle}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding TestResult}" TextWrapping="Wrap" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- Protected folders -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0" c:Animations.FadeIn="True">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Protected folders" Style="{StaticResource Text.Subtitle}" />
+                            <TextBlock Text="Everything inside these folders is never touched: Downloads, OneDrive, package caches, SDKs and credentials by default."
+                                       Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Restore" Content="Restore defaults" Command="{Binding RestoreDefaultsCommand}" />
+                            <Button c:Ui.Icon="Add" Content="Add folder" Margin="6,0,0,0" Command="{Binding AddFolderCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <ListBox Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource RowItem}" ItemsSource="{Binding FolderRules}"
+                             ItemTemplate="{StaticResource RuleRow}" MaxHeight="380" AutomationProperties.Name="Protected folders" />
+                </StackPanel>
+            </Border>
+
+            <!-- Folder names & patterns -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0" c:Animations.FadeIn="True">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Developer folders &amp; file patterns" Style="{StaticResource Text.Subtitle}" />
+                            <TextBlock Text="Any folder with these names (node_modules, .git, bin, obj, .vs…) and any file matching these patterns, anywhere on any drive."
+                                       Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Add" Content="Folder name" Command="{Binding AddFolderNameCommand}" />
+                            <Button Style="{StaticResource Button.Ghost}" c:Ui.Icon="Add" Content="File pattern" Command="{Binding AddFilePatternCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <ListBox Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource RowItem}" ItemsSource="{Binding NameRules}"
+                             ItemTemplate="{StaticResource RuleRow}" MaxHeight="380" AutomationProperties.Name="Folder name and file pattern rules" />
+                </StackPanel>
+            </Border>
+
+            <!-- Never clean -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0" c:Animations.FadeIn="True">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Never-clean list" Style="{StaticResource Text.Subtitle}" />
+                            <TextBlock Text="Specific files and folders you've excluded, for example from a scan result." Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Button c:Ui.Icon="Add" Content="Add" HorizontalAlignment="Right" VerticalAlignment="Top" Command="{Binding AddNeverCleanCommand}" />
+                    </Grid>
+                    <TextBlock Text="Nothing here yet. Right-click any scan result and choose 'Never clean this'." Style="{StaticResource Text.Caption}" Margin="0,6"
+                               Visibility="{Binding NeverClean.Count, Converter={StaticResource CountToVis}, ConverterParameter=invert}" />
+                    <ItemsControl ItemsSource="{Binding NeverClean}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="8" Padding="10,4" Margin="0,0,0,4" Background="{DynamicResource Brush.ControlFill}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" FontSize="13" />
+                                        <Button Grid.Column="1" Style="{StaticResource Button.Icon}" Width="28" Height="28" c:Ui.Icon="Close" AutomationProperties.Name="Remove"
+                                                Command="{Binding DataContext.RemoveNeverCleanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -331,6 +331,12 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
         });
 
     [RelayCommand]
+    private void SetAnimations(AnimationLevel level) => Animations = level;
+
+    [RelayCommand]
+    private void SetScheduleAction(ScheduleAction action) => ScheduleAction = action;
+
+    [RelayCommand]
     private void SelectAccent(string? hex)
     {
         if (!string.IsNullOrWhiteSpace(hex)) AccentColor = hex;

@@ -1,0 +1,31 @@
+<Application x:Class="SpaceGuard.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="clr-namespace:SpaceGuard.App.Views.Pages"
+             xmlns:dialogs="clr-namespace:SpaceGuard.App.Views.Dialogs"
+             xmlns:vmp="clr-namespace:SpaceGuard.ViewModels.Pages;assembly=SpaceGuard.ViewModels"
+             xmlns:vmd="clr-namespace:SpaceGuard.ViewModels.Dialogs;assembly=SpaceGuard.ViewModels"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/SpaceGuard;component/Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- View-model first navigation: each page/dialog VM renders through its view -->
+            <DataTemplate DataType="{x:Type vmp:DashboardViewModel}"><pages:DashboardView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:SmartCleanViewModel}"><pages:SmartCleanView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:DuplicatesViewModel}"><pages:DuplicatesView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:LargeFilesViewModel}"><pages:LargeFilesView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:SpaceMapViewModel}"><pages:SpaceMapView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:OptimizeViewModel}"><pages:OptimizeView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:SafetyViewModel}"><pages:SafetyView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmp:SettingsViewModel}"><pages:SettingsView /></DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmd:ConfirmDialogViewModel}"><dialogs:ConfirmDialogView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmd:MessageDialogViewModel}"><dialogs:MessageDialogView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmd:PasswordDialogViewModel}"><dialogs:PasswordDialogView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vmd:TextInputDialogViewModel}"><dialogs:TextInputDialogView /></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

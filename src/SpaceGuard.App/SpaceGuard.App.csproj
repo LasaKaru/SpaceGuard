@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Only for the tray NotifyIcon. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF + WinForms share type names (Application, Button, ...): keep usings explicit. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>SpaceGuard.App</RootNamespace>
+    <AssemblyName>SpaceGuard</AssemblyName>
+    <ApplicationIcon>Assets\SpaceGuard.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <Title>SpaceGuard</Title>
+    <Description>Safe. Smart. Beautiful disk cleaning for Windows.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SpaceGuard.Core\SpaceGuard.Core.csproj" />
+    <ProjectReference Include="..\SpaceGuard.ViewModels\SpaceGuard.ViewModels.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\SpaceGuard.ico" />
+    <Resource Include="Assets\SpaceGuard.png" />
+  </ItemGroup>
+</Project>

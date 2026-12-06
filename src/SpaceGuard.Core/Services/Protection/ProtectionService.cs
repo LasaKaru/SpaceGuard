@@ -42,7 +42,7 @@ public sealed class ProtectionService : IProtectionService
     }
 
     /// <summary>For tests and tools: explicit rules and critical locations.</summary>
-    public ProtectionService(IEnumerable<ProtectedRule> rules, IEnumerable<string> neverClean, CriticalPaths? critical = null)
+    internal ProtectionService(IEnumerable<ProtectedRule> rules, IEnumerable<string> neverClean, CriticalPaths? critical = null)
     {
         _snapshot = Build(rules, neverClean, critical ?? CriticalPaths.Empty);
     }

@@ -1,0 +1,283 @@
+<UserControl x:Class="SpaceGuard.App.Views.Pages.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:SpaceGuard.App.Controls"
+             xmlns:vmi="clr-namespace:SpaceGuard.ViewModels.Infrastructure;assembly=SpaceGuard.ViewModels">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="36,4,36,32" MaxWidth="1240">
+
+            <!-- Header -->
+            <Grid Margin="0,0,0,22">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{Binding Greeting}" Style="{StaticResource Text.Title}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="13" Margin="0,0,8,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+                                    <Setter Property="Text" Value="&#xE73E;" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Success}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsHealthWarning}" Value="True">
+                                            <Setter Property="Text" Value="&#xE7BA;" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding HealthMessage}" Style="{StaticResource Text.Secondary}" FontSize="14" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Style="{StaticResource Button.Icon}" c:Ui.Icon="Refresh" VerticalAlignment="Top"
+                        Command="{Binding RefreshCommand}" ToolTip="Refresh (F5)" AutomationProperties.Name="Refresh" />
+            </Grid>
+
+            <!-- Hero row -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- System drive -->
+                <Border Style="{StaticResource Card}" Padding="28" c:Animations.FadeIn="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="178" Height="178">
+                            <c:ProgressRing Value="{Binding SystemDrive.UsedPercent}" Thickness="14"
+                                            TrackBrush="{DynamicResource Brush.Track}"
+                                            IndicatorBrush="{Binding SystemDrive.UsedPercent, Converter={StaticResource UsageBrush}}" />
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <c:AnimatedNumberText Value="{Binding SystemDrive.UsedPercent}" Display="Percent" HorizontalAlignment="Center"
+                                                      FontFamily="{StaticResource Font.Display}" FontSize="36" FontWeight="SemiBold" />
+                                <TextBlock Text="used" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="30,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SystemDrive.Title, FallbackValue='System drive'}" Style="{StaticResource Text.Label}" />
+                            <c:AnimatedNumberText Value="{Binding SystemDrive.FreeBytes}" Display="Bytes" Suffix=" free" Margin="0,6,0,0"
+                                                  FontFamily="{StaticResource Font.Display}" FontSize="32" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding SystemDrive.UsageText}" Style="{StaticResource Text.Secondary}" Margin="0,2,0,18" />
+                            <WrapPanel>
+                                <Button Style="{StaticResource Button.Primary}" c:Ui.Icon="Sparkle" Content="Quick Safe Scan" Margin="0,0,10,10"
+                                        Command="{Binding QuickScanCommand}" ToolTip="Low-risk categories only (Ctrl+2 to open Smart Clean)" />
+                                <Button c:Ui.Icon="Search" Content="Deep Scan" Margin="0,0,10,10" Command="{Binding DeepScanCommand}"
+                                        ToolTip="Every category, including ones that need review" />
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Text.Caption}">
+                                <Run Text="Last scan:" /> <Run Text="{Binding LastScanText, Mode=OneWay}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Stats -->
+                <UniformGrid Grid.Column="2" Rows="3" Columns="1">
+                    <Border Style="{StaticResource Card.Interactive}" Padding="20,16" Margin="0,0,0,12" c:Animations.FadeIn="True"
+                            Cursor="Hand" MouseLeftButtonUp="OnReclaimableClicked">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}">
+                                <TextBlock Text="&#x2726;" Style="{StaticResource Text.Icon}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Reclaimable (last scan)" Style="{StaticResource Text.Caption}" />
+                                <c:AnimatedNumberText Value="{Binding ReclaimableBytes}" Display="Bytes" FontSize="22" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,12" c:Animations.FadeIn="True">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}" Background="{DynamicResource Brush.SuccessSubtle}" TextElement.Foreground="{DynamicResource Brush.Success}">
+                                <TextBlock Text="&#xE74D;" Style="{StaticResource Text.Icon}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource Text.Caption}">
+                                    <Run Text="Freed so far ·" /> <Run Text="{Binding CleanCount, Mode=OneWay}" /> <Run Text="cleans" />
+                                </TextBlock>
+                                <c:AnimatedNumberText Value="{Binding TotalFreedBytes}" Display="Bytes" FontSize="22" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Card.Interactive}" Padding="20,16" c:Animations.FadeIn="True"
+                            Cursor="Hand" MouseLeftButtonUp="OnProtectionClicked">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Style="{StaticResource IconTile}">
+                                <TextBlock Text="&#xEA18;" Style="{StaticResource Text.Icon}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Protection rules active" Style="{StaticResource Text.Caption}" />
+                                <c:AnimatedNumberText Value="{Binding ProtectedCount}" Display="Integer" FontSize="22" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </UniformGrid>
+            </Grid>
+
+            <!-- Drives -->
+            <TextBlock Text="Drives" Style="{StaticResource Text.Subtitle}" Margin="0,30,0,12" />
+            <ItemsControl ItemsSource="{Binding Drives}" Focusable="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Margin="0,0,14,14" Width="290" Padding="0" HorizontalContentAlignment="Stretch" Cursor="Hand"
+                                Command="{Binding DataContext.OpenDriveCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                                ToolTip="Open in Explorer" AutomationProperties.Name="{Binding Title}" c:Animations.FadeIn="True">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Style="{StaticResource Card}" Padding="18">
+                                        <ContentPresenter />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.CardHover}" />
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.ControlBorder}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="&#xEDA2;" Style="{StaticResource Text.Icon}" FontSize="20" Foreground="{DynamicResource Brush.TextSecondary}" />
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding TypeText}" Style="{StaticResource Text.Caption}" />
+                                    </StackPanel>
+                                    <Border Grid.Column="2" Style="{StaticResource Badge}" Visibility="{Binding IsSystemDrive, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="System" Foreground="{DynamicResource Brush.AccentText}" />
+                                    </Border>
+                                </Grid>
+                                <ProgressBar Margin="0,16,0,8" Maximum="100" Value="{Binding UsedPercent, Mode=OneWay}"
+                                             Foreground="{Binding UsedPercent, Converter={StaticResource UsageBrush}}" />
+                                <Grid>
+                                    <TextBlock Text="{Binding FreeText}" FontWeight="SemiBold" FontSize="13" />
+                                    <TextBlock Text="{Binding TotalBytes, Converter={StaticResource Bytes}, StringFormat={}of {0}}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" />
+                                </Grid>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Breakdown + history -->
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}" c:Animations.FadeIn="True">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <TextBlock Text="What's taking space?" Style="{StaticResource Text.Subtitle}" />
+                            <Button Style="{StaticResource Button.Link}" Content="Open Space Map" HorizontalAlignment="Right" Margin="0,-6,-8,0"
+                                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vmi:PageKey.SpaceMap}" />
+                        </Grid>
+                        <!-- Empty state -->
+                        <StackPanel Visibility="{Binding HasBreakdown, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" Margin="0,8">
+                            <TextBlock Text="Run a scan to see which kinds of junk use the most space." Style="{StaticResource Text.Secondary}" />
+                            <Button Style="{StaticResource Button.Link}" Content="Start a Quick Safe Scan" HorizontalAlignment="Left" Margin="-8,6,0,0"
+                                    Command="{Binding QuickScanCommand}" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding Breakdown}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,14" c:Animations.FadeIn="True">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Icon, Converter={StaticResource IconConverter}}" Style="{StaticResource Text.Icon}" Width="22"
+                                                   Foreground="{DynamicResource Brush.AccentText}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <Grid>
+                                                <TextBlock Text="{Binding Name}" FontSize="13.5" />
+                                                <TextBlock Text="{Binding Bytes, Converter={StaticResource Bytes}}" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <ProgressBar Margin="0,6,0,0" Height="5" Maximum="1" Value="{Binding Ratio, Mode=OneWay}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}" c:Animations.FadeIn="True">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <TextBlock Text="Recent activity" Style="{StaticResource Text.Subtitle}" />
+                            <Button Style="{StaticResource Button.Link}" c:Ui.Icon="Export" Content="Export" HorizontalAlignment="Right" Margin="0,-6,-8,0"
+                                    Command="{Binding ExportHistoryCommand}" Visibility="{Binding HasHistory, Converter={StaticResource BoolToVis}}" />
+                        </Grid>
+                        <TextBlock Text="No cleanups yet. Everything you remove will be logged here."
+                                   Style="{StaticResource Text.Secondary}" Margin="0,8"
+                                   Visibility="{Binding HasHistory, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                        <ItemsControl ItemsSource="{Binding RecentHistory}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,12" c:Animations.FadeIn="True">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource Brush.ControlFill}">
+                                            <TextBlock Text="&#xE81C;" Style="{StaticResource Text.Icon}" FontSize="14" Foreground="{DynamicResource Brush.TextSecondary}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Kind}" FontWeight="SemiBold" FontSize="13.5" />
+                                                <Border Style="{StaticResource Badge}" Margin="8,0,0,0" Padding="7,1" Visibility="{Binding DryRun, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Dry run" FontSize="10" Foreground="{DynamicResource Brush.AccentText}" />
+                                                </Border>
+                                                <Border Style="{StaticResource Badge}" Margin="8,0,0,0" Padding="7,1" Visibility="{Binding Scheduled, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Scheduled" FontSize="10" Foreground="{DynamicResource Brush.AccentText}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource Text.Caption}">
+                                                <Run Text="{Binding Date, Converter={StaticResource RelativeTime}, Mode=OneWay}" /> <Run Text="·" />
+                                                <Run Text="{Binding ItemsRemoved, Mode=OneWay, StringFormat={}{0:N0} items}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding FreedBytes, Converter={StaticResource Bytes}}" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Brush.Success}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

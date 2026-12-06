@@ -50,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
             new(PageKey.Safety, "Safety Center", "Shield", "Ctrl+7"),
         };
         SettingsItem = new NavItemViewModel(PageKey.Settings, "Settings", "Settings", "Ctrl+8");
+        AllNavItems = NavItems.Append(SettingsItem).ToList();
 
         messenger.Register(this);
         _selectedNavItem = NavItems[0];
@@ -59,6 +60,8 @@ public sealed partial class MainViewModel : ObservableObject, IRecipient<Navigat
 
     public IReadOnlyList<NavItemViewModel> NavItems { get; }
     public NavItemViewModel SettingsItem { get; }
+    /// <summary>Pages plus Settings, for a single sidebar list (Settings is docked at the bottom).</summary>
+    public IReadOnlyList<NavItemViewModel> AllNavItems { get; }
     public DialogHostViewModel Dialogs { get; }
     public ToastService Toasts { get; }
     public SmartCleanViewModel SmartClean { get; }
